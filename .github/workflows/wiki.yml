@@ -1,0 +1,55 @@
+name: Wiki
+
+# Puts the pages of `wiki/` on the wiki of this repository. The wiki has to be on (Settings, General,
+# Features) and have a first page: GitHub makes its repository only then.
+on:
+  workflow_dispatch:
+  push:
+    # The second branch leaves this list once it is part of `main`.
+    branches: [main, claude/project-thread-05cg8w]
+    paths: ["wiki/**", ".github/workflows/wiki.yml"]
+
+concurrency:
+  group: wiki
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    name: Publish the wiki
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Publish
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          login="$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          echo "::add-mask::$login"
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
+          export GIT_CONFIG_VALUE_0="Authorization: Basic $login"
+          pages="$RUNNER_TEMP/pages"
+          if ! git clone --quiet "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.wiki.git" "$pages"; then
+            echo "::error::There is no wiki yet. Turn on Wikis in Settings, make a first page, and run this again."
+            exit 1
+          fi
+          # Links into the repository name the branch that these pages come from.
+          for page in wiki/*.md; do
+            sed "s|@@REF@@|$GITHUB_REF_NAME|g" "$page" > "$pages/$(basename "$page")"
+          done
+          cd "$pages"
+          git add -- *.md
+          if git diff --cached --quiet; then
+            echo "The wiki has these pages already."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --quiet -m "Update the pages from ${GITHUB_SHA::7}"
+          git push --quiet origin HEAD

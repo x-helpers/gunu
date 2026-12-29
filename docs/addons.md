@@ -1,7 +1,7 @@
 # Add-ons
 
 An add-on is a file with the ending `.xgn`: a ZIP file with another name. It has a `manifest.json`, scripts in
-JavaScript or TypeScript, pages in HTML, and an icon. `addons/` has two complete ones to read:
+JavaScript or TypeScript, pages in HTML, and an icon. `Addon/` has two complete ones to read:
 `proxy-switch` and `translate`.
 
 These are add-ons of this browser. Extensions of Chrome or Firefox use other commands and don't run here.
@@ -37,7 +37,7 @@ my-addon/
 }
 ```
 
-Compress the files and change the ending to `.xgn`, or run `python addons/pack.py my-addon`.
+Compress the files and change the ending to `.xgn`, or run `python Addon/pack.py my-addon`.
 
 | Field | What it is |
 | --- | --- |
@@ -126,6 +126,6 @@ shows a section for it. The website only needs files:
 }
 ```
 
-`python addons/pack.py` prints the SHA-256. A package has to be on the same server as the list, and one with
+`python Addon/pack.py` prints the SHA-256. A package has to be on the same server as the list, and one with
 another SHA-256 is refused. The person sees the same question as with a file. Debug builds read the address of the list
 from `MB_ADDON_STORE`.

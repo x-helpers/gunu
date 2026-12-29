@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes a package of an add-on: `python addons/pack.py addons/translate` writes `dist/translate-1.0.0.xgn`.
+"""Makes a package of an add-on: `python Addon/pack.py Addon/translate` writes `dist/translate-1.0.0.xgn`.
 
 Any other program that makes ZIP files does it too: compress the files and change the ending to `.xgn`.
 The same files always give the same package here, so its SHA-256 can go into the list of a store.

@@ -182,6 +182,9 @@ jobs:
           # The updater of a copy like this takes the program alone.
           install -m 0755 target/x86_64-unknown-linux-gnu/release/gunu "dist/${folder}"
 
+      - name: Example add-ons
+        run: python3 Addon/pack.py Addon/proxy-switch Addon/translate
+
       - name: Upload the files
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
