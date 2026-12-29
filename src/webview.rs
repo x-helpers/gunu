@@ -240,6 +240,13 @@ fn place(view: &WebView, last: &Cell<Rect>, bounds: Rect) {
     }
 }
 
+/// Whether a point is inside bounds that were given in physical pixels.
+fn holds(bounds: Rect, (x, y): (f64, f64)) -> bool {
+    let at = bounds.position.to_physical::<f64>(1.0);
+    let size = bounds.size.to_physical::<f64>(1.0);
+    (at.x..at.x + size.width).contains(&x) && (at.y..at.y + size.height).contains(&y)
+}
+
 /// The loads of a view. They are over when it goes: reports of it can still be on their way.
 struct ViewLoads(LoadSeq);
 
@@ -1542,6 +1549,12 @@ impl Views {
         self.overlay.is_some()
     }
 
+    /// Whether the pointer is on the panel that shows now.
+    pub fn pointer_on_overlay(&self) -> bool {
+        let Some(o) = self.overlay.as_ref().filter(|o| o.visible) else { return false };
+        platform::pointer_in_window(&self.window).is_some_and(|at| holds(o.bounds.get(), at))
+    }
+
     pub fn overlay_visible(&self) -> bool {
         self.overlay.as_ref().is_some_and(|o| o.visible)
     }
@@ -2026,6 +2039,17 @@ fn split_rects(window: &Window, layout: Layout, sv: SplitView) -> (Rect, Rect) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_point_is_on_a_panel_only_inside_its_bounds() {
+        let bounds = Rect { position: PhysicalPosition::new(100, 50).into(), size: PhysicalSize::new(280u32, 200u32).into() };
+        for inside in [(100.0, 50.0), (379.0, 249.0), (200.0, 100.0)] {
+            assert!(holds(bounds, inside), "{inside:?}");
+        }
+        for outside in [(99.0, 100.0), (380.0, 100.0), (200.0, 49.0), (200.0, 250.0), (-5.0, -5.0)] {
+            assert!(!holds(bounds, outside), "{outside:?}");
+        }
+    }
 
     #[test]
     fn permission_requests_follow_the_setting() {

@@ -21,7 +21,7 @@ use gunu::timemachine::library::Handle as TimeMachine;
 use gunu::update_install::{self, Helper};
 use gunu::platform::{self, MenuChoice};
 use gunu::{autofill, branding, i18n, keys};
-use tao::event::{ElementState, Event, MouseButton, WindowEvent};
+use tao::event::{DeviceEvent, ElementState, Event, MouseButton, WindowEvent};
 use gunu::webapps::{WebApp, WebApps};
 use gunu::webview::ViewError;
 use tao::event_loop::{ControlFlow, EventLoopBuilder, EventLoopProxy, EventLoopWindowTarget};
@@ -420,6 +420,7 @@ fn main() {
 
     let mut restart: Option<Helper> = None;
     let mut ending: Option<Ending> = None;
+    let mut watches_presses = false;
 
     event_loop.run(move |event, target, control_flow| {
         let _handling = platform::Handling::start();
@@ -466,6 +467,9 @@ fn main() {
                 }
                 _ => {}
             },
+            Event::DeviceEvent { event: DeviceEvent::Button { state: ElementState::Pressed, .. }, .. } => {
+                windows.values_mut().for_each(Browser::on_press_anywhere);
+            }
             Event::UserEvent(user_event) => match user_event {
                 UserEvent::OpenPrivateWindow { urls } => {
                     let request = LaunchRequest { urls, private: true, ..Default::default() };
@@ -572,6 +576,12 @@ fn main() {
                 }
             };
             return;
+        }
+
+        let menu_open = windows.values().any(Browser::waits_for_press);
+        if menu_open != watches_presses {
+            watches_presses = menu_open;
+            platform::watch_presses(menu_open);
         }
 
         let now = Instant::now();
