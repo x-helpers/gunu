@@ -1,0 +1,59 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Vault for Bitwarden</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="vault.css">
+  <script type="module" src="account.ts"></script>
+</head>
+<body class="page">
+  <form id="sign-in" hidden>
+    <h1>Sign in to Bitwarden</h1>
+    <p class="soft">This add-on is not made by Bitwarden. Your master password stays on this computer: the server only gets a hash of it, as from Bitwarden's own programs.</p>
+    <label><span>Server</span>
+      <select id="server">
+        <option value="com">bitwarden.com</option>
+        <option value="eu">bitwarden.eu</option>
+        <option value="own">My own server</option>
+      </select>
+    </label>
+    <label id="own" hidden><span>Address of the server</span><input id="address" type="url" autocomplete="off" spellcheck="false" placeholder="https://vault.example.com"></label>
+    <label><span>Email</span><input id="email" type="email" autocomplete="one-time-code" spellcheck="false" required></label>
+    <label><span>Master password</span><input id="password" type="password" autocomplete="one-time-code" required></label>
+    <button class="btn main" type="submit">Sign in</button>
+  </form>
+
+  <form id="second" hidden>
+    <h1>One more step</h1>
+    <p id="second-why"></p>
+    <p><input id="code" type="text" autocomplete="one-time-code" spellcheck="false" aria-label="Code"></p>
+    <div class="row">
+      <button class="btn main" type="submit">Continue</button>
+      <button id="back" class="btn" type="button">Back</button>
+    </div>
+  </form>
+
+  <section id="signed-in" hidden>
+    <h1>Vault for Bitwarden</h1>
+    <p id="who"></p>
+    <label><span>Lock the vault</span>
+      <select id="lock-after">
+        <option value="5">after 5 minutes without use</option>
+        <option value="15">after 15 minutes without use</option>
+        <option value="60">after 1 hour without use</option>
+        <option value="240">after 4 hours without use</option>
+        <option value="0">when the browser closes</option>
+      </select>
+    </label>
+    <ul>
+      <li>The open vault is only in memory. Websites and other add-ons can't reach it.</li>
+      <li>A website gets the login that you click, and nothing else.</li>
+      <li>New logins and changes are made in Bitwarden itself. This add-on only reads.</li>
+    </ul>
+    <button id="sign-out" class="btn" type="button">Sign out</button>
+  </section>
+
+  <p id="state" role="status" hidden></p>
+</body>
+</html>

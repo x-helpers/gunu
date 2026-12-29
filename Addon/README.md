@@ -1,6 +1,6 @@
 # Add-ons
 
-22 add-ons for gunu, with all their code. Each folder is one. They do what the most popular extensions of Chrome do, written anew for this browser: small, without a background script, without counting anybody. None of them is made by, or connected with, the extensions and services named here.
+23 add-ons for gunu, with all their code. Each folder is one. They do what the most popular extensions of Chrome do, written anew for this browser: small, without a background script, without counting anybody. None of them is made by, or connected with, the extensions and services named here.
 
 **Install:** take `gunu-…-addons.zip` from a [release](https://github.com/x-helpers/gunu/releases) and unpack it. Then open the puzzle button in the toolbar, choose **Manage add-ons** and **Install from file**, and pick an `.xgn` file. Install the ones you use: each one that works in every website costs a little there.
 
@@ -10,6 +10,7 @@
 | --- | --- | --- | --- |
 | [Grammar Check](grammar-check) | Finds mistakes in what you write and corrects them in the page | Grammarly, LanguageTool | languagetool.org, when you press Check |
 | [Translate](translate) | Translates a page, a selection or your text | Google Translate | Google, when you ask |
+| [Vault for Bitwarden](bitwarden) | Finds and fills the logins of your Bitwarden vault | Bitwarden | bitwarden.com or bitwarden.eu, to sign in and to read the vault |
 | [Read Aloud](read-aloud) | Reads a page or a selection to you | Read&Write, Read Aloud | |
 | [Proxy Switch](proxy-switch) | Changes between proxy servers, by site too | ZeroOmega | |
 | [Authenticator](authenticator) | Codes for signing in with two steps | Authenticator | |
@@ -40,8 +41,18 @@
 - **Authenticator** keeps its keys in your profile, without a password of their own.
 - Data of **YouTube Dislikes** comes from [returnyoutubedislike.com](https://returnyoutubedislike.com), and those of **Sponsor Skip** from [SponsorBlock](https://sponsor.ajay.app) under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 
+## Vault for Bitwarden
+
+It isn't made by Bitwarden. It speaks the language of Bitwarden's servers, as other free programs do, so a change there can stop it until it is adapted.
+
+- **Where the secrets are.** The master password is never kept and never sent: the server gets a hash of it, as from Bitwarden's own programs. The open vault is only in the memory of the browser and locks after 15 minutes without use (you can choose), or when the browser closes. On the disk is only what the master password has to open first.
+- **Who can't read it.** Websites and other add-ons. A website gets the one login that you click, only when its address fits the one in your vault, and only while that page is still in front. From then on the page can read it, as if you had typed it.
+- **What it can do.** Sign in with PBKDF2 and Argon2id accounts; codes of an app, codes by mail and YubiKeys as the second step; logins of organizations; logins that ask for the master password again; codes of the second step (TOTP).
+- **What it can't do.** Save or change logins, cards, notes, passkeys, attachments, sign in through a company (SSO), or fill a form in a frame of another site. Without a connection a locked vault stays locked. Logins in Bitwarden's newest kind of encryption (XChaCha20) are counted, and not shown.
+- **A server of your own** (Vaultwarden too): unpack the add-on, add the name of the server to `hosts` in `manifest.json`, for example `"vault.example.com"`, compress it again and install it. It needs `https`, and an address outside the local network.
+
 ## What is not here
 
-- **Already in gunu:** ad blockers, Tampermonkey and Stylish (`Settings → Site scripts & styles`), password managers, PDF viewers.
+- **Already in gunu:** ad blockers, Tampermonkey and Stylish (`Settings → Site scripts & styles`), PDF viewers.
 - **Needs a service or an account of its own:** VPNs, Honey and other coupons, Teleparty, ChatGPT and other assistants, Shazam, Loom, Keepa.
 - **Can't be done by an add-on of gunu yet:** downloading videos and pictures, pictures of a whole page, lists of all tabs, developer tools.

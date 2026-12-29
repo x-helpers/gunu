@@ -7,7 +7,7 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use base64::Engine as _;
 use serde_json::{Value, json};
@@ -27,7 +27,7 @@ use crate::webview::{LogicalRect, ViewKind};
 use crate::{i18n, outside, platform, proxy};
 
 /// Largest answer that an add-on gets from a server.
-const ANSWER_LIMIT: u64 = 4 * 1024 * 1024;
+const ANSWER_LIMIT: u64 = 16 * 1024 * 1024;
 /// Requests of all add-ons at the same time.
 const MOST_REQUESTS: usize = 24;
 const MARGIN: f64 = 8.0;
@@ -287,6 +287,23 @@ impl Browser {
             Call::StorageRemove { key } => {
                 addons::with(|all| Some(all.store(id, &key, None))).unwrap_or(Ok(())).map(|()| Value::Null).map_err(str::to_string)
             }
+            Call::SessionGet => Ok(addons::change(|all| all.sessions.get(id, Instant::now())).into()),
+            Call::SessionSet { key, value } => {
+                let kept = addons::change(|all| Some(all.sessions.set(id, &key, &value, Instant::now())));
+                kept.unwrap_or(Ok(())).map(|()| Value::Null).map_err(str::to_string)
+            }
+            Call::SessionClear => {
+                addons::change(|all| all.sessions.clear(id));
+                done
+            }
+            Call::SessionRest { minutes } => {
+                addons::change(|all| all.sessions.rest_after(id, minutes, Instant::now()));
+                done
+            }
+            Call::CopySecret { text } => match self.write_secret(text) {
+                Some(seconds) => Ok(seconds.into()),
+                None => Err("the clipboard is not free".into()),
+            },
             Call::Fetch { url, method, headers, body } => {
                 static RUNNING: AtomicUsize = AtomicUsize::new(0);
                 if RUNNING.fetch_add(1, Ordering::Relaxed) >= MOST_REQUESTS {
@@ -307,7 +324,10 @@ impl Browser {
                 }
                 return None;
             }
-            Call::TabCurrent => Ok(self.tabs.active().filter(|t| is_web(&t.url)).map_or(Value::Null, |t| json!({ "url": t.url, "title": t.title }))),
+            Call::TabCurrent => Ok(self.tabs.active().filter(|t| is_web(&t.url)).map_or(Value::Null, |t| {
+                let host = Url::parse(&t.url).ok().and_then(|url| url.host_str().map(str::to_string)).unwrap_or_default();
+                json!({ "url": t.url, "title": t.title, "site": crate::public_suffix::site_of(&host) })
+            })),
             Call::TabOpen { url } => match Url::parse(&url) {
                 Ok(url) if matches!(url.scheme(), "http" | "https") => {
                     self.hide_overlay();
@@ -320,8 +340,13 @@ impl Browser {
                 self.reload();
                 done
             }
-            Call::TabSend { message } => {
+            Call::TabSend { message, origin } => {
                 let tab = self.tabs.active_id()?;
+                // The page can have gone on to another site since the add-on looked.
+                let there = || self.views.view(tab).and_then(|v| v.url().ok()).and_then(|url| Url::parse(&url).ok());
+                if origin.is_some_and(|origin| there().is_none_or(|url| url.origin().ascii_serialization() != origin)) {
+                    return Some(Err("another page is in front now".into()));
+                }
                 let Some(&key) = self.addons.running.get(&(tab, id.to_string())) else {
                     return Some(Err("no script of the add-on runs in this page".into()));
                 };

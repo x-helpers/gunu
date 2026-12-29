@@ -33,6 +33,18 @@
       set: async (key, value) => ask("storageSet", { key: String(key), value: plain(value) }),
       remove: (key) => ask("storageRemove", { key: String(key) }),
     }),
+    /** In memory only, and only for the pages of the add-on. */
+    session: Object.freeze({
+      get: async (key) => {
+        const all = await ask("sessionGet", {});
+        return key === undefined ? all : all[key];
+      },
+      set: async (key, value) => ask("sessionSet", { key: String(key), value: plain(value) }),
+      clear: () => ask("sessionClear", {}),
+      rest: (minutes) => ask("sessionRest", { minutes: Math.max(0, Math.round(Number(minutes) || 0)) }),
+    }),
+    /** Without a trace in the clipboard history, and gone after a while. */
+    copySecret: (text) => ask("copySecret", { text: String(text) }),
     fetch: async (url, options = {}) => {
       const answer = await ask("fetch", {
         url: String(url),
@@ -48,7 +60,7 @@
       open: (url) => ask("tabOpen", { url: String(url) }),
       reload: () => ask("tabReload", {}),
       /** To the scripts of this add-on in the page in front. The answer is what its listener returns. */
-      send: async (message) => ask("tabSend", { message: plain(message) }),
+      send: async (message, options = {}) => ask("tabSend", { message: plain(message), origin: options.origin ?? null }),
     }),
     proxy: Object.freeze({
       get: () => ask("proxyGet", {}),

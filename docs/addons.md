@@ -1,7 +1,7 @@
 # Add-ons
 
 An add-on is a file with the ending `.xgn`: a ZIP file with another name. It has a `manifest.json`, scripts in
-JavaScript or TypeScript, pages in HTML, and an icon. [`Addon/`](../Addon) has 22 complete ones. Two to read first:
+JavaScript or TypeScript, pages in HTML, and an icon. [`Addon/`](../Addon) has 23 complete ones. Two to read first:
 `proxy-switch` and `translate`.
 
 These are add-ons of this browser. Extensions of Chrome or Firefox use other commands and don't run here.
@@ -46,7 +46,7 @@ Compress the files and change the ending to `.xgn`, or run `python Addon/pack.py
 | `name`, `version` | Needed. A version is up to four numbers: `1.2.3`. |
 | `description`, `author`, `homepage` | For the page of the add-ons. `homepage` starts with `https://`. |
 | `icon` | A PNG file. |
-| `permissions` | `storage` (values that stay), `tabs` (address and title of the page in front), `proxy`. |
+| `permissions` | `storage` (values that stay), `tabs` (address and title of the page in front), `proxy`, `session` (secrets in memory). |
 | `hosts` | Servers that `xgn.fetch` may ask: `api.example.com`, `*.example.com` or `*`. |
 | `content` | Scripts (`js`) and styles (`css`) for the sites in `matches`, but not in `exclude`. Patterns: `*`, `*.example.com`, `example.com/path/*`. |
 | `popup` | `{ "page": "popup.html", "width": 340 }`: the panel under the button. Its height follows the page, up to 600. |
@@ -86,6 +86,14 @@ button are only for the pages of the add-on, which talk with the scripts through
 
 Pages of an add-on load nothing from the network: everything has to be in the package, and `xgn.fetch` asks
 the servers. Scripts inside the HTML don't run; use files. `light-dark()` in CSS follows the look of the browser.
+
+### Secrets
+
+An add-on with a password or a key in it needs the permission `session`. `xgn.session` keeps values in the memory of the
+browser: never on the disk, and gone after 15 minutes without use. Its scripts in websites then reach neither
+`storage` nor `fetch`: they only get what a page of the add-on sends them. Send a password with
+`xgn.tabs.send(message, { origin })`, so that it never reaches another site that came meanwhile, and copy one with
+`xgn.copySecret`. `Addon/bitwarden` does all of this.
 
 ## What it costs
 

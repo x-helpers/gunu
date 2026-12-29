@@ -1,0 +1,16 @@
+{
+  "xgn": 1,
+  "id": "bitwarden",
+  "name": "Vault for Bitwarden",
+  "version": "1.0.0",
+  "description": "Finds and fills the logins of your Bitwarden vault. Not made by Bitwarden.",
+  "icon": "icon.png",
+  "permissions": ["session", "storage", "tabs"],
+  "hosts": ["identity.bitwarden.com", "api.bitwarden.com", "identity.bitwarden.eu", "api.bitwarden.eu"],
+  "content": [{ "matches": ["*"], "js": ["page.ts"] }],
+  "popup": {
+    "page": "popup.html",
+    "width": 360
+  },
+  "options": "account.html"
+}

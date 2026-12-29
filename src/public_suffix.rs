@@ -125,6 +125,12 @@ impl ResolvesDomain for Resolver {
     }
 }
 
+/// The part of a host that one owner has: `example.co.uk` for `www.example.co.uk`. All of it when there is no
+/// such part (an IP address, `localhost`, a public suffix).
+pub fn site_of(host: &str) -> &str {
+    host.get(Resolver.get_host_domain(host).0..).unwrap_or(host)
+}
+
 /// Give the matcher its domain resolver. Must run before any engine is built,
 /// loaded or queried; calling it again does nothing.
 pub fn install() {
@@ -140,8 +146,7 @@ mod tests {
     use addr::parser::DomainName;
 
     fn domain(host: &str) -> &str {
-        let (start, end) = Resolver.get_host_domain(host);
-        &host[start..end]
+        site_of(host)
     }
 
     /// What the `psl` crate answers, through the same calls the matcher used.

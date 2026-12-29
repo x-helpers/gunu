@@ -5857,6 +5857,10 @@ impl Browser {
             }
         }
 
+        if let Some(next) = crate::addons::end_sessions(now) {
+            push_deadline(next);
+        }
+
         if let Some(until) = self.leaving.until {
             if now >= until {
                 self.finish_leaving();

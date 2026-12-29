@@ -143,7 +143,7 @@ After a change, pack and install again. The new file takes the place of the old 
 | `name`, `version` | Needed. A version is up to four numbers: `1.2.3`. |
 | `description`, `author`, `homepage` | Shown to the person. `homepage` starts with `https://`. |
 | `icon` | A PNG file. |
-| `permissions` | `storage`, `tabs`, `proxy`. See the table below. |
+| `permissions` | `storage`, `tabs`, `proxy`, `session`. See the table below. |
 | `hosts` | Servers that `xgn.fetch` may ask: `api.example.com`, `*.example.com` or `*`. |
 | `content` | Scripts (`js`) and styles (`css`) for the sites in `matches`, but not in `exclude`. Patterns: `*`, `*.example.com`, `example.com/path/*`. |
 | `popup` | `{ "page": "popup.html", "width": 340 }`: the panel under the button. Its height follows the page, up to 600. |
@@ -165,6 +165,7 @@ Ask only for what you use: the person sees all of it before the add-on is instal
 | `xgn.tabs.current()`, `xgn.tabs.reload()` | pages of the add-on | `tabs` |
 | `xgn.badge(text, color)`: up to four letters on the button | pages of the add-on | |
 | `xgn.proxy.get()`, `xgn.proxy.set(choice)` | pages of the add-on | `proxy` |
+| `xgn.session`, `xgn.copySecret(text)`: secrets, in memory only | pages of the add-on | `session` |
 | `xgn.close()`: closes the panel | pages of the add-on | |
 
 *Pages of the add-on* are the panel and the options. Copy [`xgn.d.ts`](https://github.com/x-helpers/gunu/blob/@@REF@@/docs/xgn.d.ts) next to your scripts, and your editor completes and checks all of these.
@@ -181,7 +182,7 @@ Ask only for what you use: the person sees all of it before the add-on is instal
 
 ## Examples
 
-The folder [`Addon`](https://github.com/x-helpers/gunu/tree/@@REF@@/Addon) has 22 add-ons, ready to copy and change. Each [release](https://github.com/x-helpers/gunu/releases) has them packed, in the file that ends with `addons.zip`. Good ones to start from:
+The folder [`Addon`](https://github.com/x-helpers/gunu/tree/@@REF@@/Addon) has 23 add-ons, ready to copy and change. Each [release](https://github.com/x-helpers/gunu/releases) has them packed, in the file that ends with `addons.zip`. Good ones to start from:
 
 | Add-on | What to learn from it |
 | --- | --- |

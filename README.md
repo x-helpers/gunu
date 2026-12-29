@@ -475,7 +475,7 @@ Private windows use a temporary folder and never touch the files above. It is de
 ## Project layout
 
 ```text
-Addon/                 22 add-ons (see its README), and pack.py, which makes .xgn files
+Addon/                 23 add-ons (see its README), and pack.py, which makes .xgn files
 wiki/                  The pages of the wiki on GitHub (published by wiki.yml)
 assets/icons/          Pure-vector ship mark, Quick Link SVGs, and OS app icons (embedded via build.rs)
 packaging/             Windows NSIS (/REMOVE_DATA=1|0) & portable zip, Linux .desktop/.deb/AppImage, macOS .app/.dmg

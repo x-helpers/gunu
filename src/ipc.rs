@@ -1242,7 +1242,7 @@ pub fn authorize(cap: Capability, body: &str, tab_token: Option<&str>) -> Result
         Capability::TimeMachine => 1024 * 1024,
         // A package, a third larger as text.
         Capability::Addons => crate::addons::package::MOST_PACKED / 3 * 4 + 4096,
-        Capability::Addon => 2 * crate::addons::STORAGE_LIMIT,
+        Capability::Addon => 2 * crate::addons::SESSION_LIMIT,
         // The New Tab page takes pictures of up to 8 MB, a third more as text.
         Capability::Chrome if body.contains("\"setNewTabWallpaper\"") => 12 * 1024 * 1024,
         _ => 64 * 1024,

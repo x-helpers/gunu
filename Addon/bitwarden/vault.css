@@ -1,0 +1,27 @@
+input[type="password"], input[type="email"], input[type="url"] {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field);
+}
+h2 { margin: 0 0 4px; color: var(--soft); font-size: 12px; font-weight: 500; }
+.problem { color: light-dark(#b3261e, #f2b8b5); }
+.login { display: flex; align-items: center; gap: 4px; }
+.login > .main-part { flex: 1; min-width: 0; padding: 4px 8px; border: 0; border-radius: 8px; background: none; text-align: start; }
+.login > .main-part:hover { background: var(--hover); }
+.login .name, .login .user { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.login .name { font-weight: 500; }
+.login .user { color: var(--soft); }
+#list > li { padding: 4px 0; }
+.foot { margin-top: 12px; }
+
+.page { max-width: 480px; min-height: 100vh; margin: 0 auto; padding: 48px 24px; background: light-dark(#fff, #1f2023); }
+.page h1 { font-size: 20px; }
+.page label { display: block; margin-bottom: 12px; }
+.page label > span { display: block; margin-bottom: 4px; }
+.page ul { margin: 0 0 12px; padding-inline-start: 20px; color: var(--soft); }
+html:has(> .page) { background: light-dark(#fff, #1f2023); }
+.page #state { margin-top: 12px; }
+#again .row { margin-bottom: 12px; }

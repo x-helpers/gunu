@@ -1,0 +1,50 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Vault for Bitwarden</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="vault.css">
+  <script type="module" src="popup.ts"></script>
+</head>
+<body>
+  <section id="signed-out" hidden>
+    <h1>Vault for Bitwarden</h1>
+    <p class="soft">Finds and fills the logins of your Bitwarden vault. This add-on is not made by Bitwarden.</p>
+    <button id="sign-in" class="btn main" type="button">Sign in</button>
+  </section>
+
+  <form id="locked" hidden>
+    <h1>The vault is locked</h1>
+    <p id="who" class="soft"></p>
+    <p><input id="password" type="password" autocomplete="one-time-code" placeholder="Master password" aria-label="Master password"></p>
+    <p id="wrong" class="problem" role="alert" hidden></p>
+    <div class="row">
+      <button id="unlock" class="btn main" type="submit">Unlock</button>
+      <button class="btn account" type="button">Account</button>
+    </div>
+  </form>
+
+  <section id="open" hidden>
+    <div class="row">
+      <input id="search" class="grow" type="search" autocomplete="off" spellcheck="false" placeholder="Search the vault" aria-label="Search the vault">
+      <button id="lock" class="btn" type="button">Lock</button>
+    </div>
+    <form id="again" hidden>
+      <p id="again-why"></p>
+      <div class="row">
+        <input id="again-password" class="grow" type="password" autocomplete="one-time-code" placeholder="Master password" aria-label="Master password">
+        <button class="btn main" type="submit">OK</button>
+      </div>
+    </form>
+    <p id="state" role="status" hidden></p>
+    <h2 id="title"></h2>
+    <ul id="list" class="list"></ul>
+    <div class="row foot">
+      <span id="synced" class="soft grow"></span>
+      <button id="sync" class="plain" type="button">Sync</button>
+      <button class="plain account" type="button">Account</button>
+    </div>
+  </section>
+</body>
+</html>

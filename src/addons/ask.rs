@@ -52,6 +52,12 @@ pub enum Call {
     StorageGet,
     StorageSet { key: String, value: Value },
     StorageRemove { key: String },
+    SessionGet,
+    SessionSet { key: String, value: Value },
+    SessionClear,
+    /// After how many minutes without use it is forgotten. 0: when the browser closes.
+    SessionRest { minutes: u32 },
+    CopySecret { text: String },
     Fetch {
         url: String,
         method: String,
@@ -63,7 +69,12 @@ pub enum Call {
     TabCurrent,
     TabOpen { url: String },
     TabReload,
-    TabSend { message: Value },
+    TabSend {
+        message: Value,
+        /// Only when the page in front is of this origin.
+        #[serde(default)]
+        origin: Option<String>,
+    },
     ProxyGet,
     ProxySet { choice: Value },
     Badge { text: String, color: String },
@@ -96,6 +107,9 @@ impl Call {
     pub fn check(&self, manifest: &Manifest, in_website: bool) -> Result<(), String> {
         let needs = match self {
             Self::StorageGet | Self::StorageSet { .. } | Self::StorageRemove { .. } => Some((Permission::Storage, "storage")),
+            Self::SessionGet | Self::SessionSet { .. } | Self::SessionClear | Self::SessionRest { .. } | Self::CopySecret { .. } => {
+                Some((Permission::Session, "session"))
+            }
             Self::TabCurrent | Self::TabReload => Some((Permission::Tabs, "tabs")),
             Self::ProxyGet | Self::ProxySet { .. } => Some((Permission::Proxy, "proxy")),
             Self::Fetch { url, .. } => {
@@ -117,7 +131,12 @@ impl Call {
             self,
             Self::TabCurrent | Self::TabReload | Self::TabSend { .. } | Self::TabOpen { .. } | Self::ProxyGet | Self::ProxySet { .. } | Self::Close | Self::Size { .. } | Self::Badge { .. }
         );
-        if in_website && only_own {
+        // One that keeps secrets keeps all of it from the websites: the process of a page could be taken over.
+        let secret = matches!(
+            self,
+            Self::SessionGet | Self::SessionSet { .. } | Self::SessionClear | Self::SessionRest { .. } | Self::CopySecret { .. }
+        ) || (manifest.may(Permission::Session) && matches!(self, Self::StorageGet | Self::StorageSet { .. } | Self::StorageRemove { .. } | Self::Fetch { .. }));
+        if in_website && (only_own || secret) {
             return Err("only the pages of the add-on can do this".into());
         }
         Ok(())
@@ -155,6 +174,30 @@ mod tests {
         assert!(fetch("https://api.test/x") && !fetch("http://api.test/x") && !fetch("https://other.test/") && !fetch("/x"));
     }
 
+    #[test]
+    fn a_website_never_reaches_the_secrets() {
+        let call = |json: serde_json::Value| serde_json::from_value::<Call>(json).unwrap();
+        let mut manifest = Manifest { permissions: vec![Permission::Storage], hosts: vec!["api.test".into()], ..Default::default() };
+        let storage = call(json!({ "call": "storageGet" }));
+        assert!(storage.check(&manifest, true).is_ok());
+        assert!(call(json!({ "call": "sessionGet" })).check(&manifest, false).is_err(), "without the permission");
+        manifest.permissions.push(Permission::Session);
+        for json in [
+            json!({ "call": "sessionGet" }),
+            json!({ "call": "sessionSet", "key": "a", "value": 1 }),
+            json!({ "call": "sessionClear" }),
+            json!({ "call": "sessionRest", "minutes": 5 }),
+            json!({ "call": "copySecret", "text": "a" }),
+            json!({ "call": "storageGet" }),
+            json!({ "call": "storageSet", "key": "a", "value": 1 }),
+            json!({ "call": "storageRemove", "key": "a" }),
+            json!({ "call": "fetch", "url": "https://api.test/", "method": "GET" }),
+        ] {
+            let call = call(json);
+            assert!(call.check(&manifest, false).is_ok() && call.check(&manifest, true).is_err(), "{call:?}");
+        }
+    }
+
     /// The names in `api.js` are the ones here.
     #[test]
     fn every_call_of_the_script_exists() {
@@ -166,6 +209,6 @@ mod tests {
             assert!(!error.contains("unknown variant"), "{name}: {error}");
             found += 1;
         }
-        assert_eq!(found, 14);
+        assert_eq!(found, 19);
     }
 }

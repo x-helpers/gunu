@@ -28,7 +28,10 @@ pub mod ask;
 pub mod package;
 pub mod runtime;
 pub mod script;
+mod session;
 pub mod store;
+
+pub use session::LIMIT as SESSION_LIMIT;
 
 use package::{Files, Problem, is_safe_name};
 
@@ -48,6 +51,8 @@ pub enum Permission {
     Tabs,
     /// Through which servers everything goes.
     Proxy,
+    /// Keep secrets in memory ([`session`]) and copy them. Its scripts in websites then reach nothing that it keeps.
+    Session,
 }
 
 /// Scripts and styles for some sites.
@@ -402,6 +407,8 @@ pub struct Registry {
     /// Code that a page has asked for since the start.
     #[serde(skip)]
     code: BTreeMap<(String, String), Arc<str>>,
+    #[serde(skip)]
+    pub sessions: session::Sessions,
 }
 
 impl Registry {
@@ -456,6 +463,8 @@ impl Registry {
             }
             Ok::<_, io::Error>(())
         })();
+        // The new version can be from somebody else.
+        self.sessions.clear(&id);
         let entry = Arc::new(Installed {
             enabled: old.as_ref().is_none_or(|o| o.enabled),
             pinned: old.as_ref().map_or(new.manifest.popup.is_some(), |o| o.pinned),
@@ -492,6 +501,7 @@ impl Registry {
     }
 
     pub fn set_enabled(&mut self, id: &str, on: bool) -> bool {
+        self.sessions.clear(id);
         self.change(id, |a| a.enabled = on)
     }
 
@@ -513,6 +523,7 @@ impl Registry {
     pub fn remove(&mut self, id: &str) -> bool {
         let Some(at) = self.list.iter().position(|a| a.manifest.id == id) else { return false };
         self.list.remove(at);
+        self.sessions.clear(id);
         self.forget_code(id);
         let saved = self.save().inspect_err(|e| tracing::error!("the list of add-ons was not written: {e}")).is_ok();
         let _ = std::fs::remove_dir_all(self.dir.join(id));
@@ -522,6 +533,7 @@ impl Registry {
     pub fn remove_all(&mut self) {
         self.list.clear();
         self.code.clear();
+        self.sessions = Default::default();
         let _ = std::fs::remove_dir_all(&self.dir);
     }
 
@@ -597,6 +609,18 @@ pub fn with<T: Default>(look: impl FnOnce(&Registry) -> T) -> T {
 /// Changes them.
 pub fn change<T: Default>(change: impl FnOnce(&mut Registry) -> T) -> T {
     REGISTRY.write().unwrap_or_else(PoisonError::into_inner).as_mut().map(change).unwrap_or_default()
+}
+
+/// Forgets the secrets that nobody used for long. When to look again.
+pub fn end_sessions(now: std::time::Instant) -> Option<std::time::Instant> {
+    let next = with(|all| all.sessions.next_end());
+    if next.is_none_or(|next| now < next) {
+        return next;
+    }
+    change(|all| {
+        all.sessions.end(now);
+        all.sessions.next_end()
+    })
 }
 
 #[cfg(test)]
@@ -711,7 +735,7 @@ mod tests {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("Addon");
         let folders = std::fs::read_dir(&root).unwrap().map(|entry| entry.unwrap()).filter(|entry| entry.path().is_dir());
         let names: Vec<String> = folders.map(|entry| entry.file_name().into_string().unwrap()).collect();
-        assert!(names.len() >= 22, "{names:?}");
+        assert!(names.len() >= 23, "{names:?}");
         for name in names {
             let files: Vec<(String, Vec<u8>)> = std::fs::read_dir(root.join(&name))
                 .unwrap()

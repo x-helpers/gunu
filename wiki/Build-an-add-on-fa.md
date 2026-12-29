@@ -147,7 +147,7 @@ python Addon/pack.py path/to/reading-time
 | <code>name</code> و <code>version</code> | لازم هستند. نسخه حداکثر چهار عدد دارد، مثل <code>1.2.3</code>. |
 | <code>description</code>، <code>author</code>، <code>homepage</code> | به کاربر نشان داده می‌شوند. |
 | <code>icon</code> | یک فایل PNG. |
-| <code>permissions</code> | دسترسی‌ها: <code>storage</code>، <code>tabs</code> و <code>proxy</code>. |
+| <code>permissions</code> | دسترسی‌ها: <code>storage</code>، <code>tabs</code>، <code>proxy</code> و <code>session</code>. |
 | <code>hosts</code> | سرورهایی که <code>xgn.fetch</code> اجازه دارد از آن‌ها بپرسد. |
 | <code>content</code> | کدها (<code>js</code>) و استایل‌ها (<code>css</code>) برای سایت‌های <code>matches</code>، به‌جز سایت‌های <code>exclude</code>. |
 | <code>popup</code> | پنل زیر دکمه و عرض آن. |
@@ -168,6 +168,7 @@ python Addon/pack.py path/to/reading-time
 | <code>xgn.tabs.current</code> و <code>reload</code> * | آدرس و عنوان سایت، و تازه‌سازی آن | <code>tabs</code> |
 | <code>xgn.badge</code> * | حداکثر چهار حرف روی دکمه | |
 | <code>xgn.proxy</code> * | خواندن و تغییر پروکسی | <code>proxy</code> |
+| <code>xgn.session</code> و <code>xgn.copySecret</code> * | نگه داشتن رمز و کلید فقط در حافظه، و کپی امن | <code>session</code> |
 | <code>xgn.close</code> * | بستن پنل | |
 
 دستورهای ستاره‌دار فقط در صفحه‌های خود ادآن (پنل و تنظیمات) کار می‌کنند. فایل <a href="https://github.com/x-helpers/gunu/blob/@@REF@@/docs/xgn.d.ts">xgn.d.ts</a> را کنار کدهایتان بگذارید تا ویرایشگر همهٔ این‌ها را کامل و بررسی کند.

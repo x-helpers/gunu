@@ -2371,11 +2371,11 @@ impl Browser {
         }
     }
 
-    fn copy_secret(&mut self, tab: TabId, cap: Capability, text: String) {
+    /// After how many seconds it goes from the clipboard (0: never). `None`: it is not there.
+    pub(super) fn write_secret(&mut self, text: String) -> Option<u32> {
         if !platform::copy_secret(&self.views.window, &text) {
             tracing::warn!("could not write to the clipboard");
-            let failed = json!({ "type": "secretCopied", "ok": false });
-            return self.send_to_page(tab, cap, &failed);
+            return None;
         }
         let clear_secs = self.config.autofill.clipboard_clear_secs;
         if clear_secs > 0 {
@@ -2384,6 +2384,14 @@ impl Browser {
         } else {
             self.pending_clipboard_clear = None;
         }
+        Some(clear_secs)
+    }
+
+    fn copy_secret(&mut self, tab: TabId, cap: Capability, text: String) {
+        let Some(clear_secs) = self.write_secret(text) else {
+            let failed = json!({ "type": "secretCopied", "ok": false });
+            return self.send_to_page(tab, cap, &failed);
+        };
         self.send_to_page(
             tab,
             cap,
