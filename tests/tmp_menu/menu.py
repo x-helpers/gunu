@@ -50,7 +50,7 @@ for _ in range(200):
     win=top()
     if win and hits: break
     time.sleep(.1)
-time.sleep(5); u.SetForegroundWindow(win)
+time.sleep(8); win=top(); u.SetForegroundWindow(win)
 print("window",rect(win),"hits",hits,flush=True)
 X,Y,W_,H_=rect(win); bad=0
 shot("start")
