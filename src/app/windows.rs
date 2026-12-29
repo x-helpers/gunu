@@ -101,6 +101,8 @@ pub enum News {
     Downloads { cleared: bool },
     /// The vault is gone: a window that has it open must not write to it any more.
     VaultErased,
+    /// Another list of add-ons, or another badge.
+    Addons,
 }
 
 impl Browser {
@@ -171,6 +173,7 @@ impl Browser {
             News::ForgetVisits => self.forget_visits(),
             News::Downloads { cleared } => self.read_downloads_again(cleared),
             News::VaultErased => self.close_erased_vault(),
+            News::Addons => self.take_addons(),
         }
     }
 

@@ -153,6 +153,11 @@ struct ChromeState<'a> {
     /// The page in front was saved before.
     has_snapshots: bool,
     active_panel: Option<&'static str>,
+    /// The add-ons with a button of their own, and the one whose panel is open.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    addons: Vec<serde_json::Value>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    open_addon: Option<&'a str>,
     bookmarks_bar: Vec<BarItem<'a>>,
     update: Option<UpdatePill<'a>>,
 }
@@ -230,6 +235,8 @@ impl Browser {
             Some(super::overlay::PanelKind::Downloads) => Some("downloads"),
             Some(super::overlay::PanelKind::Shield) => Some("shield"),
             Some(super::overlay::PanelKind::TimeMachine) => Some("timeMachine"),
+            Some(super::overlay::PanelKind::Addons) => Some("addons"),
+            Some(super::overlay::PanelKind::Addon) => Some("addon"),
             Some(super::overlay::PanelKind::Workspaces) => Some("workspaces"),
             Some(super::overlay::PanelKind::WebApps) => Some("webApps"),
             Some(super::overlay::PanelKind::TabSearch) => Some("tabSearch"),
@@ -356,6 +363,8 @@ impl Browser {
             downloads,
             has_snapshots: web && self.has_snapshots(),
             active_panel,
+            addons: self.addon_buttons(),
+            open_addon: self.open_popup_id(),
             bookmarks_bar: bar,
             update,
         }

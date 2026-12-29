@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Proxy Switch</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="popup.ts"></script>
+</head>
+<body>
+  <div class="title"><img src="icon.png" alt="">Proxy Switch</div>
+  <div id="list" class="list" role="radiogroup" aria-label="Proxy"></div>
+  <p id="note" class="note part" role="status" hidden></p>
+  <label id="site" class="part site" hidden>
+    <span>For <b id="host"></b> use</span>
+    <select id="use"></select>
+  </label>
+  <button id="options" class="foot" type="button">Options</button>
+</body>
+</html>

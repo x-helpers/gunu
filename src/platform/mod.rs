@@ -97,6 +97,10 @@ pub use keyring::keyring;
 #[cfg(target_os = "linux")]
 pub use linux::*;
 #[cfg(target_os = "linux")]
+mod linux_addons;
+#[cfg(target_os = "linux")]
+pub use linux_addons::*;
+#[cfg(target_os = "linux")]
 pub use linux_chooser::attach_file_inputs;
 #[cfg(target_os = "linux")]
 pub use linux_copy::{clear_copied_text, close_page_menu, copy_image, copy_secret, copy_text};
@@ -111,6 +115,10 @@ mod windows_downloads;
 mod windows_edge;
 #[cfg(target_os = "windows")]
 pub use windows::*;
+#[cfg(target_os = "windows")]
+mod windows_addons;
+#[cfg(target_os = "windows")]
+pub use windows_addons::*;
 #[cfg(target_os = "windows")]
 pub use windows_downloads::{
     check_downloads, drop_offer, end_downloads, has_downloads, keep_download, offered_bytes, pause_download, take_offer,
@@ -173,6 +181,10 @@ mod macos_loads;
 mod macos_menu;
 #[cfg(target_os = "macos")]
 pub use macos::*;
+#[cfg(target_os = "macos")]
+mod macos_addons;
+#[cfg(target_os = "macos")]
+pub use macos_addons::*;
 #[cfg(target_os = "macos")]
 pub use macos_loads::{AddressWatch, ending_download, name_download, watch_address};
 #[cfg(target_os = "macos")]
@@ -382,6 +394,8 @@ pub struct EngineSwitches {
     pub capture_videos: bool,
     /// Windows: the tabs of a site share one process.
     pub share_sites: bool,
+    /// Windows: everything goes through the relay, because an add-on may change the proxy.
+    pub proxy_relay: bool,
 }
 
 /// Options that affect how a web view is created.

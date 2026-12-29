@@ -397,7 +397,7 @@ Up to `1.0-b7.1` that came in every private window and with the *Strict* privacy
 The ad blocker takes them out since `1.0-b8` (tried on Windows), whatever the size of its lists, while *Ads* is on in `Settings → Privacy & security`. YouTube changes how it sends them now and then. New lists don't help with that, a new version of Gunwale does: if you have the newest one and the ads stay, [tell us](https://github.com/Hansolox80/gunwale/issues) the address of the video.
 
 **Can I install extensions, such as an ad blocker?**
-No. On the websites of the Chrome Web Store and of Edge Add-ons, the button that installs one does nothing here. The ad blocker is built in, and `Settings → Site scripts & styles` runs small scripts and styles of your own.
+Extensions of Chrome or Edge, no: on the websites of the Chrome Web Store and of Edge Add-ons, the button that installs one does nothing here. Gunwale has add-ons of its own, in `.xgn` files that install without a connection from the puzzle button in the toolbar. Two are in [`addons/`](addons): one changes between proxy servers, the other translates pages and selected text. [How to make one](docs/addons.md). The ad blocker is built in, and `Settings → Site scripts & styles` runs small scripts and styles of your own.
 
 **A download asks *Keep* or *Discard*.**
 That happens only with *Warn about dangerous sites and downloads* on: Microsoft SmartScreen doesn't know the file. Keep it if you trust where it comes from.

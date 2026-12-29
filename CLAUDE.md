@@ -38,6 +38,7 @@ src/
     overlay.rs     shared overlay panels (suggestions, find, bookmark, privacy shield, downloads, tab search, hover card, native context menus, login save/autofill popups — zero extra WebView)
     lists.rs       when the window asks for the lists of the ad blocker, and what Settings and the shield say about them
     pages.rs       internal pages (settings, welcome, passwords, stats, error, history, bookmarks, downloads, about), vault, migration, uninstaller
+    addons.rs      add-ons in the windows: scripts in pages, the panel under a button, their page, `xgn` calls
     timemachine.rs when a page is read for the Time Machine, its page, panel, sessions, and what it answers
     windows.rs     the normal windows of one profile: what they share, and what they tell each other
     webapps.rs     installed sites: their panel, and what is different in their windows
@@ -84,6 +85,9 @@ src/
   favicons.rs      async fetch, monogram fallback, LRU + disk TTL (14 days)
   downloads.rs     download model, speed/ETA/segments state, "name (1).ext" naming, Content-Disposition parsing
   wallpaper.rs     the picture of the New Tab page: turned upright, made small, blurred once
+  addons/          add-ons in `.xgn` files (`docs/addons.md`): `mod.rs` (manifest, permissions, the list on the disk), `package.rs` (ZIP reader), `script.rs` (TypeScript to JavaScript with oxc, once, when it is installed), `runtime.rs` + `api.js` / `world.js` / `page.js` (the object `xgn`), `ask.rs` (what may be asked, and from where), `store.rs` (list of a future website)
+  proxy.rs         the proxy that an add-on chose: rules, and which way each host goes
+  proxy_relay.rs   the relay on 127.0.0.1 that the engine uses while there are rules: HTTP and SOCKS5 servers, never around them
   webapps.rs       sites with a window of their own (`apps.json`, `--app=<id>`): what can be one, which address the window has to show
   workspaces.rs    named sets of tabs in `workspaces.json`: read when the panel opens, never kept in memory
   zoom.rs          per-domain zoom levels
@@ -462,6 +466,16 @@ Windows 11). Linux: `libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev`.
 - **The warning about HTTP** takes "Continue" only for the address that the browser itself showed (`https_warnings`): any page can open our page with another one.
 - **Text from outside has limits** before it is parsed: lists of an imported file, sides of a wallpaper, attributes and files of a snapshot (`MOST_REST`, `MOST_OF_A_PAGE`), the selected text.
 - **Left open, on purpose.** Windows that a site opens on Windows are the engine's own: our blocker and our answers to permissions don't reach them, the engine asks the person itself. Making our own needs a try on a real Windows with sign-ins. The system's password before showing a saved one (Windows Hello, Touch ID) waits for the same.
+
+### Add-ons
+
+- **No background.** An add-on has scripts in the pages it names and pages of its own; nothing else ever runs. A script asks through a promise that waits in its page (`runtime::next`), so there is no timer and no channel that the site could see.
+- **One world for each add-on** (`platform::call_in_world`): an isolated world of Chromium through DevTools, a content world of WebKit. WebKit forgets a world when nothing names it any more, and the next call with the same name gets an empty one: `WORLDS` keeps it.
+- **Rights** are compared in Rust (`Call::check`), never in `api.js`. A script in a website never reaches the tabs, the proxy or the button.
+- **Pages of an add-on** have an origin of their own (`addon-<id>`), a CSP without network and `Capability::Addon`.
+- **Proxy.** The engine gets one address, the relay, and the relay asks `proxy::route` for each connection. Windows reads `--proxy-server` only at the start (`PROXY_AT_START`). A server that doesn't answer is an error, never a way around it. Our own requests go the same way (`proxy::for_own_requests`): use it in every new `ureq` agent.
+- **Oxc stays at 0.102:** later versions need a newer Rust than `rust-version`.
+- Tried by hand on Linux only. On Windows and macOS the code has only been checked by the compiler.
 
 ## Microsoft Store package
 

@@ -290,7 +290,7 @@
         <div class="group" data-title="settings.appearance.toolbarButtons" data-note="settings.appearance.toolbarButtonsHint">
           <div class="card">
             <div class="setting">
-              <div class="checks" id="toolbar-buttons" data-search="settings.appearance.btnBackForward settings.appearance.btnReload settings.appearance.btnHome settings.appearance.btnPrivate settings.appearance.btnShield settings.appearance.btnStar settings.appearance.btnDownloads settings.appearance.btnSleep settings.appearance.tabSearchBtn settings.appearance.energyIndicatorBtn settings.appearance.btnStats settings.appearance.btnBookmarks settings.appearance.btnSplitView settings.appearance.btnSidebar settings.appearance.btnTabCount settings.appearance.btnZoom settings.appearance.btnCapture settings.appearance.btnTimeMachine settings.words.buttons"></div>
+              <div class="checks" id="toolbar-buttons" data-search="settings.appearance.btnBackForward settings.appearance.btnReload settings.appearance.btnHome settings.appearance.btnPrivate settings.appearance.btnShield settings.appearance.btnStar settings.appearance.btnDownloads settings.appearance.btnSleep settings.appearance.tabSearchBtn settings.appearance.energyIndicatorBtn settings.appearance.btnStats settings.appearance.btnBookmarks settings.appearance.btnSplitView settings.appearance.btnSidebar settings.appearance.btnTabCount settings.appearance.btnZoom settings.appearance.btnCapture settings.appearance.btnTimeMachine settings.appearance.btnAddons settings.words.buttons"></div>
             </div>
             <div class="setting" data-requires="appearance.toolbarButtons.home" data-label="settings.appearance.homePage" data-hint="settings.appearance.homePageHint">
               <input class="field" id="home-page" type="url" spellcheck="false" autocomplete="off" data-i18n-placeholder="settings.nav.newTab">
@@ -941,6 +941,14 @@
           </div>
           <button class="btn primary" id="add-script" type="button" data-i18n="settings.scripts.addButton"></button>
         </header>
+
+        <div class="group">
+          <div class="card">
+            <div class="setting" data-label="addons.title" data-hint="addons.hint" data-search="settings.words.addons">
+              <button class="btn" id="open-addons" type="button" data-i18n="addonsPanel.manage"></button>
+            </div>
+          </div>
+        </div>
 
         <p class="private-note" id="scripts-private-notice" data-i18n="settings.scripts.privateNotice" hidden></p>
 

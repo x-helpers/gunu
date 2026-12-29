@@ -138,6 +138,7 @@ fn fetch(url: &str, agent: &str, page: &str, cookies: &str) -> Option<(String, V
         .timeout_global(Some(Duration::from_secs(20)))
         .user_agent(agent)
         .max_redirects(0)
+        .proxy(crate::proxy::for_own_requests())
         .build();
     let http = outside::Guard::new(page).agent(config);
     let first = Url::parse(url).ok()?;

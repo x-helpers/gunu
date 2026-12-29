@@ -85,6 +85,10 @@ pub const REPO_OWNER: &str = "Hansolox80";
 /// GitHub repository name (used by the lightweight update checker and links).
 pub const REPO_NAME: &str = "gunwale";
 
+/// The list of the website with add-ons for everybody (`docs/addons.md`), over HTTPS. Empty: there is none
+/// yet, and the page of the add-ons doesn't show that part.
+pub const ADDON_STORE: &str = "";
+
 /// Source repository URL.
 pub const REPOSITORY_URL: &str = "https://github.com/Hansolox80/gunwale";
 

@@ -1113,3 +1113,34 @@ body::after {
 .workspace .btn:hover {
   color: var(--danger);
 }
+
+/* ---------- Add-ons ---------- */
+
+.addon-list {
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.addon-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 4px;
+}
+
+.addon-line .row {
+  flex: 1;
+  min-width: 0;
+}
+
+.addon-line img {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  object-fit: contain;
+}
+
+.addon-line [aria-pressed="true"] {
+  color: var(--accent-text);
+}

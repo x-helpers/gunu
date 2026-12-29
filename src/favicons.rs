@@ -465,7 +465,7 @@ pub fn spawn_fetcher(storage: StorageHandle) -> Fetcher {
     let (tx, rx) = mpsc::channel::<(String, String)>();
     let spawned = std::thread::Builder::new().name("favicons".into()).spawn(move || {
         let guard = outside::Guard::default();
-        let config = ureq::Agent::config_builder()
+        let config = || ureq::Agent::config_builder()
             .tls_config(
                 ureq::tls::TlsConfig::builder()
                     .provider(ureq::tls::TlsProvider::NativeTls)
@@ -475,14 +475,18 @@ pub fn spawn_fetcher(storage: StorageHandle) -> Fetcher {
             .timeout_global(Some(Duration::from_secs(8)))
             .timeout_connect(Some(Duration::from_secs(4)))
             .max_redirects(0)
+            .proxy(crate::proxy::for_own_requests())
             .http_status_as_error(true)
             .user_agent("Mozilla/5.0 (favicon)")
             .build();
-        let agent = guard.agent(config);
+        let (mut agent, mut proxy) = (guard.agent(config()), crate::proxy::changes());
         let mut recent = Recent::default();
         for (origin, url) in rx {
             if recent.is_waiting(&origin, &url, Instant::now()) {
                 continue;
+            }
+            if proxy != crate::proxy::changes() {
+                (agent, proxy) = (guard.agent(config()), crate::proxy::changes());
             }
             guard.ask_for(&origin);
             let icon = download(&agent, &url).and_then(|(ct, body)| process(&ct, &body)).or_else(|| {

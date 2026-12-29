@@ -37,10 +37,15 @@ pub enum InternalPage {
     Stats,
     /// Saved pages and sessions. The saved pages themselves are files of the same host.
     TimeMachine,
+    /// The add-ons: install, turn off, remove.
+    Addons,
+    /// A page of an add-on. Each one has a host of its own (`addon-<id>`), and so an origin of its own.
+    Addon,
 }
 
 impl InternalPage {
-    pub const ALL: [InternalPage; 14] = [
+    /// All but the pages of add-ons, which have no fixed host.
+    pub const ALL: [InternalPage; 15] = [
         Self::Chrome,
         Self::Overlay,
         Self::NewTab,
@@ -55,6 +60,7 @@ impl InternalPage {
         Self::Error,
         Self::Stats,
         Self::TimeMachine,
+        Self::Addons,
     ];
 
     pub fn host(self) -> &'static str {
@@ -73,6 +79,8 @@ impl InternalPage {
             Self::Error => "error",
             Self::Stats => "stats",
             Self::TimeMachine => "timemachine",
+            Self::Addons => "addons",
+            Self::Addon => "addon",
         }
     }
 
@@ -91,6 +99,8 @@ impl InternalPage {
                 | Self::Error
                 | Self::Stats
                 | Self::TimeMachine
+                | Self::Addons
+                | Self::Addon
         )
     }
 
@@ -109,12 +119,14 @@ impl InternalPage {
             Self::Error => "errorPage.pageTitle",
             Self::Stats => "stats.title",
             Self::TimeMachine => "timeMachine.title",
-            Self::Chrome | Self::Overlay | Self::NewTab => return None,
+            Self::Addons => "addons.title",
+            Self::Chrome | Self::Overlay | Self::NewTab | Self::Addon => return None,
         })
     }
 
     pub fn from_host(host: &str) -> Option<Self> {
-        Self::ALL.into_iter().find(|p| p.host().eq_ignore_ascii_case(host))
+        let addon = || addon_id_in(host).map(|_| Self::Addon);
+        Self::ALL.into_iter().find(|p| p.host().eq_ignore_ascii_case(host)).or_else(addon)
     }
 
     /// `gunwale://settings` style URL shown to the user.
@@ -130,7 +142,7 @@ impl InternalPage {
 
 #[cfg(target_os = "windows")]
 fn load_url_for(host: &str, path: &str) -> String {
-    let ending = if known_hosts().any(|known| known == host) { "" } else { UNKNOWN_HOST_ENDING };
+    let ending = if is_known_host(host) { "" } else { UNKNOWN_HOST_ENDING };
     // Whatever would end the host before that ending: `<scheme>://com\` is `https://<scheme>.com\`.
     let whole = host.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-'));
     let host = if whole { host } else { "unknown" };
@@ -145,6 +157,80 @@ fn load_url_for(host: &str, path: &str) -> String {
 /// Every host that we serve: the pages and the ones that only have files.
 pub fn known_hosts() -> impl Iterator<Item = &'static str> {
     InternalPage::ALL.into_iter().map(InternalPage::host).chain([FAVICON_HOST, ASSETS_HOST, WALLPAPER_HOST])
+}
+
+/// `addon-translate` is the host of the add-on `translate`.
+const ADDON_HOST: &str = "addon-";
+
+fn addon_id_in(host: &str) -> Option<&str> {
+    host.strip_prefix(ADDON_HOST).filter(|id| crate::addons::is_id(id))
+}
+
+/// As one of [`known_hosts`], or the one of an add-on, installed or not. No website has a name that ends
+/// with `.addon-…`: a hyphen is not possible there.
+fn is_known_host(host: &str) -> bool {
+    known_hosts().any(|known| known == host) || addon_id_in(host).is_some()
+}
+
+/// Address of a page of an add-on.
+pub fn addon_url(id: &str, page: &str) -> String {
+    format!("{PROTOCOL_SCHEME}://{ADDON_HOST}{id}/{page}")
+}
+
+/// The add-on whose page is at `url`, and the name of the file.
+pub fn addon_file_of(url: &str) -> Option<(String, String)> {
+    let (host, path) = split_internal(url)?;
+    let id = addon_id_in(&host)?;
+    let name = path.split(['?', '#']).next().unwrap_or_default().trim_start_matches('/');
+    Some((id.to_string(), name.replace("%20", " ")))
+}
+
+/// Address of the icon of an add-on for our own pages. It is on the host of the site icons, which they may use.
+pub fn addon_icon_url(id: &str, version: &str) -> String {
+    favicon_url(&format!("{ADDON_HOST}{id}?v={version}"))
+}
+
+/// The add-on whose icon `url` asks for.
+pub fn addon_icon_of(url: &str) -> Option<String> {
+    let (host, path) = split_internal(url)?;
+    let name = path.trim_start_matches('/').split(['?', '#']).next()?;
+    addon_id_in(name).filter(|_| host == FAVICON_HOST).map(str::to_string)
+}
+
+/// Only its own files: no other site, no other add-on, and no script in the page itself.
+const ADDON_CSP: &str = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; \
+font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+
+/// A file of an add-on. `popup`: it is the page of its panel. `None`: it is not there, or the add-on is turned off.
+pub fn addon_response(name: &str, popup: bool, found: Option<Vec<u8>>) -> Response<Cow<'static, [u8]>> {
+    let Some(bytes) = found else {
+        return respond(None, StatusCode::NOT_FOUND, HTML, NOT_FOUND_HTML.text());
+    };
+    let mime = match name.rsplit('.').next().unwrap_or_default() {
+        "html" => HTML,
+        "css" => CSS,
+        // TypeScript was made into JavaScript when the add-on was installed.
+        "js" | "ts" | "mjs" => JS,
+        "json" => "application/json",
+        "svg" => SVG,
+        "png" => "image/png",
+        "jpg" | "jpeg" => "image/jpeg",
+        "gif" => "image/gif",
+        "webp" => "image/webp",
+        "woff2" => "font/woff2",
+        "txt" => "text/plain; charset=utf-8",
+        _ => "application/octet-stream",
+    };
+    let bytes = if mime == HTML { crate::addons::runtime::with_script(&bytes, popup) } else { bytes };
+    Response::builder()
+        .status(StatusCode::OK)
+        .header(header::CONTENT_TYPE, mime)
+        .header(header::CACHE_CONTROL, "no-store")
+        .header("X-Content-Type-Options", "nosniff")
+        .header("Referrer-Policy", "no-referrer")
+        .header("Content-Security-Policy", ADDON_CSP)
+        .body(Cow::Owned(bytes))
+        .unwrap_or_else(|_| Response::new(Cow::Borrowed(&b""[..])))
 }
 
 /// Ending of the WebView2 form of a host that we don't serve. It is reserved (RFC 2606), so
@@ -175,7 +261,7 @@ fn split_internal(url: &str) -> Option<(String, String)> {
         PROTOCOL_SCHEME => NO_PAGE.to_string(),
         web @ ("https" | "http") => {
             let host = host.strip_prefix(PROTOCOL_SCHEME)?.strip_prefix('.')?;
-            let known = |host: &str| known_hosts().any(|known| known == host);
+            let known = is_known_host;
             if known(host.trim_end_matches('.')) {
                 if plain && web == "https" && known(host) { host } else { NO_PAGE }.to_string()
             } else {
@@ -304,6 +390,10 @@ const TIME_MACHINE_HTML: Packed = packed!("ui/pages/timemachine.html");
 const TIME_MACHINE_CSS: Packed = packed!("ui/pages/timemachine.css");
 const TIME_MACHINE_JS: Packed = packed!("ui/pages/timemachine.js");
 const TIME_MACHINE_DIFF_JS: Packed = packed!("ui/pages/timemachine_compare.js");
+
+const ADDONS_HTML: Packed = packed!("ui/pages/addons.html");
+const ADDONS_CSS: Packed = packed!("ui/pages/addons.css");
+const ADDONS_JS: Packed = packed!("ui/pages/addons.js");
 
 const HTML: &str = "text/html; charset=utf-8";
 const CSS: &str = "text/css; charset=utf-8";
@@ -476,6 +566,9 @@ fn asset(page: Option<InternalPage>, path: &str, lang: &str) -> Option<(Cow<'sta
         (InternalPage::TimeMachine, "/timemachine.css") => Some((TIME_MACHINE_CSS, CSS)),
         (InternalPage::TimeMachine, "/timemachine.js") => Some((TIME_MACHINE_JS, JS)),
         (InternalPage::TimeMachine, "/compare.js") => Some((TIME_MACHINE_DIFF_JS, JS)),
+        (InternalPage::Addons, "/" | "/index.html") => Some((ADDONS_HTML, HTML)),
+        (InternalPage::Addons, "/addons.css") => Some((ADDONS_CSS, CSS)),
+        (InternalPage::Addons, "/addons.js") => Some((ADDONS_JS, JS)),
         _ => None,
     };
     found.map(|(file, mime)| (file.text(), mime))

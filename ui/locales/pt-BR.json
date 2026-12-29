@@ -59,7 +59,8 @@
     "capture": "Salvar uma imagem desta página",
     "tabCountOne": "{count} aba aberta. Clique para pesquisar abas.",
     "tabCountOther": "{count} abas abertas. Clique para pesquisar abas.",
-    "timeMachine": "Máquina do Tempo"
+    "timeMachine": "Máquina do Tempo",
+    "addons": "Complementos"
   },
   "tabs": {
     "groupDefaultName": "Grupo",
@@ -402,7 +403,8 @@
       "showEngineIconHint": "No início da barra, em uma nova aba e enquanto você digita.",
       "inlineCompletion": "Completar endereços enquanto você digita",
       "inlineCompletionHint": "Com páginas do seu histórico e dos seus favoritos.",
-      "btnTimeMachine": "Máquina do Tempo"
+      "btnTimeMachine": "Máquina do Tempo",
+      "btnAddons": "Complementos"
     },
     "performance": {
       "memorySaver": "Economia de Memória",
@@ -920,7 +922,8 @@
       "safety": "smartscreen microsoft windows defender antivírus vírus malware phishing golpe inseguro arquivo bloqueado exe programa baixar proteção",
       "scripts": "tampermonkey greasemonkey violentmonkey stylus userscript extensão complemento plugin",
       "memory": "ram mb consumo uso dormir congelar lento",
-      "machine": "histórico arquivo versões git diferença cópia offline armazenamento espaço"
+      "machine": "histórico arquivo versões git diferença cópia offline armazenamento espaço",
+      "addons": "extensão plugin xgn instalar loja typescript addon"
     },
     "tabs": {
       "sleeping": "Abas suspensas",
@@ -1891,5 +1894,79 @@
     "failed": "Não foi possível salvar o espaço de trabalho.",
     "tabsOne": "{count} aba",
     "tabsOther": "{count} abas"
+  },
+  "addons": {
+    "title": "Complementos",
+    "install": "Instalar de um arquivo",
+    "installHint": "Um pacote .xgn, ou um só arquivo .ts ou .js. Funciona sem internet.",
+    "search": "Pesquisar complementos",
+    "drop": "Solte o arquivo para instalar",
+    "empty": "Nenhum complemento ainda",
+    "emptyHint": "Escolha um arquivo .xgn ou solte um em qualquer lugar desta página.",
+    "noMatch": "Nenhum complemento corresponde a esta pesquisa",
+    "details": "Detalhes",
+    "remove": "Remover",
+    "options": "Opções",
+    "back": "Todos os complementos",
+    "on": "Ativado",
+    "off": "Desativado",
+    "turnOn": "Ativar {name}",
+    "about": "Sobre",
+    "version": "Versão",
+    "size": "Tamanho",
+    "author": "Autor",
+    "source": "Origem",
+    "fromFile": "Um arquivo deste computador",
+    "fromStore": "A loja",
+    "permissions": "Permissões",
+    "noPermissions": "Não precisa de nenhuma permissão especial.",
+    "pin": "Mostrar na barra de ferramentas",
+    "homepage": "Abrir o site",
+    "askInstall": "Adicionar “{name}”?",
+    "askUpdate": "Atualizar “{name}”?",
+    "can": "Ele pode:",
+    "newCan": "Novo nesta versão. Ele também pode:",
+    "versionChange": "A versão {new} substitui a {old}. O que ele salvou continua.",
+    "older": "Esta versão é mais antiga que a sua.",
+    "trust": "Instale apenas arquivos de pessoas em quem você confia.",
+    "add": "Adicionar",
+    "update": "Atualizar",
+    "cancel": "Cancelar",
+    "askRemove": "Remover “{name}”?",
+    "removeNote": "O que ele salvou também será apagado.",
+    "done": "“{name}” foi adicionado",
+    "reading": "Lendo o arquivo…",
+    "restart": "Feche e abra o {app} uma vez para que o proxy de um complemento tenha efeito.",
+    "private": "Complementos não funcionam em janelas privadas. Abra esta página em uma janela normal para gerenciá-los.",
+    "store": "Da loja",
+    "storeFailed": "Não foi possível acessar a loja agora.",
+    "storeEmpty": "A loja está vazia.",
+    "have": "Adicionado",
+    "hint": "Pequenos programas que acrescentam algo ao navegador: trocar o proxy, traduzir uma página.",
+    "may": {
+      "allSites": "Ler e alterar as páginas de todos os sites",
+      "sites": "Ler e alterar as páginas de {what}",
+      "proxy": "Escolher o proxy usado por todos os sites",
+      "tabs": "Ver o endereço e o título da página aberta",
+      "askAll": "Trocar dados com qualquer servidor",
+      "ask": "Trocar dados com {what}"
+    },
+    "errors": {
+      "notAPackage": "Este arquivo não é um complemento ou está danificado.",
+      "tooLarge": "Este arquivo é grande demais para um complemento.",
+      "noManifest": "Isto não é um complemento: um pacote precisa de manifest.json, e um script avulso, de um cabeçalho com ==Addon==.",
+      "manifest": "Algo no manifesto não é válido:",
+      "missing": "Falta um arquivo no pacote:",
+      "script": "Um dos scripts não pode ser lido:",
+      "notSaved": "Não foi possível salvar o complemento. Verifique o espaço livre no disco.",
+      "store": "A loja não enviou este complemento corretamente."
+    }
+  },
+  "addonsPanel": {
+    "title": "Complementos",
+    "empty": "Os complementos instalados aparecem aqui.",
+    "manage": "Gerenciar complementos",
+    "pin": "Mostrar na barra de ferramentas",
+    "unpin": "Tirar da barra de ferramentas"
   }
 }

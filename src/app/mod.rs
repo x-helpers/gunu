@@ -18,6 +18,7 @@
 //! * `timemachine.rs` — snapshots of pages and sessions;
 //! * `windows.rs` — what several normal windows have in common.
 
+mod addons;
 mod lists;
 mod overlay;
 mod pages;
@@ -42,6 +43,8 @@ use percent_encoding::{NON_ALPHANUMERIC, utf8_percent_encode};
 use tao::event_loop::{EventLoopProxy, EventLoopWindowTarget};
 use tao::window::WindowId;
 
+use self::addons::{AddonEvent, AddonState};
+use crate::addons::ask::Message;
 use crate::adblock::{self, AdBlockTier, AdBlocker, ResourceType};
 use crate::autofill;
 use crate::branding;
@@ -72,6 +75,7 @@ use crate::platform::{
     WebContextMenuInfo, WindowEventSignal, WindowThemeColors,
 };
 use crate::preload;
+use crate::proxy;
 use crate::privacy::{self, PrivacySettings};
 use crate::private_mode::{PrivateProfile, StoragePolicy};
 use crate::protocol::{self, InternalPage};
@@ -459,6 +463,12 @@ pub enum UserEvent {
         window: WindowId,
         event: MachineEvent,
     },
+    Addon {
+        window: WindowId,
+        event: AddonEvent,
+    },
+    /// An add-on chose another proxy: for every window.
+    ProxyChanged,
     /// Open these tabs in a window of their own.
     OpenWindow {
         session: Box<Session>,
@@ -657,6 +667,7 @@ pub struct Browser {
     /// A file with settings, until the person answers.
     import: import_preview::Waiting,
     machine: Machine,
+    addons: AddonState,
     /// This and the other normal windows.
     windows: SharedWindows,
     number: u32,
@@ -891,6 +902,11 @@ impl Browser {
         app: Option<WebApp>,
     ) -> Result<Self, ViewError> {
         let is_private = storage_policy.is_ephemeral();
+        // Before the settings for the engine, which name the relay of the proxy.
+        crate::addons::open(&paths.addons_dir());
+        proxy::open(&paths.addons_dir(), |id| {
+            crate::addons::with(|all| all.active(id).is_some_and(|a| a.manifest.may(crate::addons::Permission::Proxy)))
+        });
         // One of the windows with tabs does it.
         let leads = app.is_none() && beside.is_none_or(|b| !b.is_normal());
         let look = app.as_ref().map_or_else(|| config.appearance.clone(), |_| config.appearance.of_app());
@@ -1067,6 +1083,9 @@ impl Browser {
                 let _ = proxy.send_event(UserEvent::AdblockLoaded { window });
             });
         }
+        if proxy::for_engine() != proxy::ForEngine::System {
+            platform::set_proxy(views.chrome(), &proxy::for_engine());
+        }
         views.set_privacy_policy(request_policy(&config.privacy));
         views.set_remember_forms(config.autofill.remember_forms);
 
@@ -1164,6 +1183,7 @@ impl Browser {
             titles: titles::TitleSaver::default(),
             import: import_preview::Waiting::default(),
             machine: Machine::new(time_machine),
+            addons: AddonState::default(),
             windows,
             number,
             leads,
@@ -1352,6 +1372,7 @@ impl Browser {
             InternalPage::Error,
             InternalPage::Stats,
             InternalPage::TimeMachine,
+            InternalPage::Addons,
         ] {
             for tab_id in self.tabs_showing(page) {
                 if let Some(cap) = page_cap(page) {
@@ -2291,6 +2312,7 @@ impl Browser {
             tab.scroll = (p.scroll.0 > 0.0 || p.scroll.1 > 0.0).then_some(p.scroll);
         }
         if self.tabs.set_sleeping(id) {
+            self.addons_left(id);
             self.views.close_tab_view(id);
             self.stats.record_tab_slept(45);
             tracing::debug!("tab {id} is now sleeping");
@@ -2919,6 +2941,8 @@ impl Browser {
             UserEvent::TitleChanged { tab, title, .. } => self.on_title(tab, &title),
             UserEvent::PageLoad { tab, finished, url, .. } => self.on_page_load(tab, finished, &url),
             UserEvent::TimeMachine { event, .. } => self.on_machine(event),
+            UserEvent::Addon { event, .. } => self.on_addon_event(event),
+            UserEvent::ProxyChanged => self.follow_proxy(),
             UserEvent::News { news, .. } => self.on_news(news),
             UserEvent::OpenWindow { .. } => {} // main.rs opens it.
             UserEvent::NewWindowRequested { opener, url, click, .. } => self.on_new_window(opener, &url, click),
@@ -3182,6 +3206,7 @@ impl Browser {
                         self.views.eval_tab(tab, &js);
                     }
                 }
+                self.run_addons(tab, None);
                 // Inject hover preloading (0 bytes when Off / Private / Energy Saver).
                 if self.views.kind(tab) == Some(ViewKind::Web) {
                     let preload_js = preload::build_hover_preload_script(
@@ -3565,6 +3590,7 @@ impl Browser {
         self.blocked_cosmetic_by_tab.remove(&tab);
         self.boxes.remove(&tab);
         self.refused_windows.remove(&tab);
+        self.addons_left(tab);
     }
 
     fn hide_boxes(&mut self, now: Instant) -> Option<Instant> {
@@ -3803,11 +3829,11 @@ impl Browser {
     fn on_ipc(&mut self, source: Source, url: &str, body: &str) {
         let cap = match source {
             Source::Tab(tab) => self.rights_of(tab, url),
-            Source::Chrome | Source::Overlay => Capability::of_view(source, url, true),
+            Source::Chrome | Source::Overlay | Source::AddonPopup => Capability::of_view(source, url, true),
         };
         let token = match source {
             Source::Tab(id) => self.views.token(id),
-            Source::Chrome | Source::Overlay => None,
+            Source::Chrome | Source::Overlay | Source::AddonPopup => None,
         };
         match ipc::authorize(cap, body, token) {
             Ok(msg) => {
@@ -3816,6 +3842,8 @@ impl Browser {
                 }
                 if self.is_private() && !msg.allowed_in_private() {
                     self.refuse_in_private(source, cap, &msg);
+                } else if let IpcMessage::Addon { n, ask } = msg {
+                    self.on_addon_page(source, url, Message { n, ask });
                 } else {
                     self.dispatch(source, cap, msg);
                 }
@@ -3838,7 +3866,7 @@ impl Browser {
     fn dispatch(&mut self, source: Source, cap: Capability, msg: IpcMessage) {
         let source_tab = match source {
             Source::Tab(id) => Some(id),
-            Source::Chrome | Source::Overlay => None,
+            Source::Chrome | Source::Overlay | Source::AddonPopup => None,
         };
         match msg {
             IpcMessage::Ready => match source {
@@ -4296,6 +4324,9 @@ impl Browser {
                 }
             }
             IpcMessage::TimeMachine { n, ask } => self.on_ask(source_tab, cap, n, ask),
+            IpcMessage::Addons { n, ask } => self.on_addons_ask(source, n, ask),
+            // Taken in `on_ipc`, which knows the address of the page.
+            IpcMessage::Addon { .. } => {}
             IpcMessage::ClearBrowsingData {
                 history,
                 cache,
@@ -6051,7 +6082,8 @@ fn group_color_hex(color: TabGroupColor) -> &'static str {
     }
 }
 
-const TOOLBAR_MENU_BUTTONS: [(&str, &str); 16] = [
+const TOOLBAR_MENU_BUTTONS: [(&str, &str); 17] = [
+    ("addons", "settings.appearance.btnAddons"),
     ("downloads", "settings.appearance.btnDownloads"),
     ("privateWindow", "settings.appearance.btnPrivate"),
     ("stats", "settings.appearance.btnStats"),
@@ -6091,6 +6123,7 @@ fn toolbar_button_mut<'a>(tb: &'a mut ToolbarButtons, key: &str) -> Option<&'a m
         "tabCount" => Some(&mut tb.tab_count),
         "capture" => Some(&mut tb.capture),
         "timeMachine" => Some(&mut tb.time_machine),
+        "addons" => Some(&mut tb.addons),
         "zoom" => Some(&mut tb.zoom),
         _ => None,
     }
@@ -6318,7 +6351,8 @@ fn page_cap(page: InternalPage) -> Option<Capability> {
         InternalPage::Error => Some(Capability::ErrorPage),
         InternalPage::Stats => Some(Capability::Stats),
         InternalPage::TimeMachine => Some(Capability::TimeMachine),
-        InternalPage::Chrome | InternalPage::Overlay | InternalPage::NewTab => None,
+        InternalPage::Addons => Some(Capability::Addons),
+        InternalPage::Chrome | InternalPage::Overlay | InternalPage::NewTab | InternalPage::Addon => None,
     }
 }
 

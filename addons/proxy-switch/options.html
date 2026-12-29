@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Proxy Switch: options</title>
+  <link rel="icon" href="icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="options.ts"></script>
+</head>
+<body class="options">
+  <h1>Proxy Switch</h1>
+  <p class="note">Pick a server from the button in the toolbar, or let the rules below decide for each site.</p>
+
+  <section>
+    <h2>Servers</h2>
+    <p class="note">HTTP and SOCKS5. User name and password only if the server asks for them; they are saved on this computer as they are.</p>
+    <div id="profiles" class="card"></div>
+    <p><button id="add-profile" class="btn" type="button">Add a server</button></p>
+  </section>
+
+  <section>
+    <h2>Auto switch</h2>
+    <p class="note">The first rule that has the site decides. Write sites with a space between them: <b>*.example.com</b> also means example.com itself.</p>
+    <div id="rules" class="card"></div>
+    <p><button id="add-rule" class="btn" type="button">Add a rule</button></p>
+  </section>
+
+  <section>
+    <h2>Never through a server</h2>
+    <p class="note">This computer (localhost) is always left out.</p>
+    <div class="card"><div class="line"><input id="bypass" class="wide" spellcheck="false" placeholder="*.intranet.example 192.168.1.1" aria-label="Sites that never go through a server"></div></div>
+  </section>
+
+  <div class="save">
+    <button id="save" class="btn main" type="button">Save</button>
+    <span id="said" class="note" role="status"></span>
+  </div>
+</body>
+</html>

@@ -549,6 +549,7 @@ fn agent_config(current_version: &str) -> AgentConfig {
         )
         .https_only(test_server().is_none() && !cfg!(test))
         .max_redirects(4)
+        .proxy(crate::proxy::for_own_requests())
         .http_status_as_error(false)
         .user_agent(user_agent)
 }

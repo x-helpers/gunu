@@ -291,6 +291,7 @@ fn agent() -> ureq::Agent {
         .timeout_per_read(Some(Duration::from_secs(20)))
         .timeout_global(Some(Duration::from_secs(5 * 60)))
         .max_redirects(3)
+        .proxy(crate::proxy::for_own_requests())
         .http_status_as_error(false)
         .user_agent(format!("{}-AdBlock/1.0", branding::APP_NAME))
         .build()

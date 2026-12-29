@@ -489,6 +489,7 @@ fn main() {
                         b.handle_user_event(UserEvent::News { from, news: news.clone() });
                     }
                 }
+                UserEvent::ProxyChanged => windows.values().for_each(Browser::follow_proxy),
                 UserEvent::OpenWindow { session } => {
                     if let Some(beside) = primary_window_id.and_then(|id| windows.get(&id)) {
                         let opened = profile.window(target, beside.config().clone(), *session, &[], Some(beside), None);
@@ -595,6 +596,7 @@ fn event_window_id(event: &UserEvent) -> Option<WindowId> {
         | UserEvent::Download { window, .. }
         | UserEvent::CardPicture { window, .. }
         | UserEvent::TimeMachine { window, .. }
+        | UserEvent::Addon { window, .. }
         | UserEvent::TabMemory { window, .. }
         | UserEvent::DrawerMoves { window }
         | UserEvent::WallpaperSoftened { window, .. }
@@ -618,6 +620,7 @@ fn event_window_id(event: &UserEvent) -> Option<WindowId> {
         | UserEvent::OpenPrivateWindow { .. }
         | UserEvent::Open(_)
         | UserEvent::Quit
+        | UserEvent::ProxyChanged
         | UserEvent::Launch { .. } => None,
     }
 }

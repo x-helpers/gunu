@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/svg+xml" href="/assets/ship-mark.svg">
+  <title></title>
+  <link rel="stylesheet" href="/shared/tokens.css">
+  <link rel="stylesheet" href="/shared/motion.css">
+  <link rel="stylesheet" href="/shared/pages.css">
+  <link rel="stylesheet" href="/addons.css">
+  <script src="/i18n.js"></script>
+  <script src="/shared/common.js"></script>
+  <script src="/shared/lists.js"></script>
+  <script src="/addons.js" defer></script>
+</head>
+<body>
+  <header class="addons-bar">
+    <h1 data-i18n="addons.title"></h1>
+    <label class="list-search">
+      <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="m10.2 10.2 3.3 3.3"/></svg>
+      <input id="query" type="search" spellcheck="false" autocomplete="off" data-i18n-placeholder="addons.search">
+    </label>
+    <button id="install" class="btn primary" type="button" data-i18n="addons.install" data-i18n-title="addons.installHint"></button>
+    <input id="file" type="file" accept=".xgn,.zip,.ts,.js" hidden>
+  </header>
+  <main class="addons-page">
+    <p id="notice" class="notice-box" role="status" hidden></p>
+    <div id="problem" class="notice-box problem" role="alert" hidden></div>
+    <section id="list" aria-live="polite"></section>
+    <div id="none" class="addons-none" hidden></div>
+    <p id="empty" class="list-empty" hidden></p>
+    <section id="store" hidden></section>
+  </main>
+  <div id="drop" class="drop-cue" hidden><span data-i18n="addons.drop"></span></div>
+  <div id="question"></div>
+  <div id="toast" class="toast" role="status"></div>
+</body>
+</html>

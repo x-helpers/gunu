@@ -1077,6 +1077,7 @@
     splitView: "btnSplitView",
     capture: "btnCapture",
     timeMachine: "btnTimeMachine",
+    addons: "btnAddons",
     downloads: "btnDownloads",
     privateWindow: "btnPrivate",
     stats: "btnStats",
@@ -2782,6 +2783,7 @@
       if (!rules.length) list.appendChild(el("p", "empty", MB.t("settings.scripts.empty")));
     }
 
+    onClick("open-addons", function () { MB.send({ cmd: "openPage", page: "addons" }); });
     onClick("add-script", function () { openEditor(null); });
     onClick("rule-cancel", closeEditor);
     patternInput.addEventListener("input", function () { setInvalid(patternInput, false); });

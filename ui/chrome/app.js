@@ -18,6 +18,8 @@
     splitBtn: $("split-btn"),
     capture: $("capture"),
     timeMachine: $("time-machine"),
+    addonButtons: $("addon-buttons"),
+    addonsBtn: $("addons-btn"),
     sidebarToggle: $("sidebar-toggle"),
     sidebar: $("sidebar"),
     sidebarScroll: $("sidebar-scroll"),
@@ -76,6 +78,7 @@
     downloads: els.downloads,
     tabSearch: els.tabSearch,
     timeMachine: els.timeMachine,
+    addons: els.addonsBtn,
   };
 
   // The system draws tooltips above everything, so while a popover, a menu or the tab card is
@@ -665,6 +668,8 @@
     els.capture.disabled = !!state.newTab;
     els.timeMachine.hidden = !tb.timeMachine || !!state.isPrivate;
     els.timeMachine.classList.toggle("has-snapshots", !!state.hasSnapshots);
+    els.addonsBtn.hidden = tb.addons === false || !!state.isPrivate;
+    renderAddons();
     els.splitBtn.hidden = !tb.splitView;
     els.splitBtn.classList.toggle("on", !!state.split);
     els.splitBtn.disabled = tabs < 2 && !state.split;
@@ -1742,6 +1747,52 @@
   }
   for (var panelName in PANEL_BUTTONS) bindPopoverButton(PANEL_BUTTONS[panelName], panelName);
 
+  // The add-ons that have a button here. The picture and the few letters on it are theirs.
+  var addonsKey = "";
+  function renderAddons() {
+    var items = state.addons || [];
+    var key = JSON.stringify(items);
+    if (key !== addonsKey) {
+      addonsKey = key;
+      els.addonButtons.hidden = !items.length;
+      els.addonButtons.replaceChildren.apply(els.addonButtons, items.map(addonButton));
+    }
+    Array.prototype.forEach.call(els.addonButtons.children, function (b) {
+      b.classList.toggle("panel-open", b.dataset.id === state.openAddon);
+    });
+  }
+
+  function addonButton(item) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "icon-btn addon-btn";
+    b.dataset.id = item.id;
+    b.title = item.name;
+    b.setAttribute("aria-label", item.name);
+    if (item.icon) {
+      var img = new Image(16, 16);
+      img.alt = "";
+      img.draggable = false;
+      img.src = item.icon;
+      b.appendChild(img);
+    } else {
+      b.appendChild(els.addonsBtn.querySelector("svg").cloneNode(true));
+    }
+    if (item.badge) {
+      var badge = document.createElement("span");
+      badge.className = "addon-badge";
+      badge.textContent = item.badge;
+      if (item.badgeColor) badge.style.background = item.badgeColor;
+      b.appendChild(badge);
+    }
+    b.addEventListener("mousedown", function (e) { if (e.button === 0) e.preventDefault(); });
+    b.addEventListener("click", function () {
+      var r = b.getBoundingClientRect();
+      MB.send({ cmd: "addons", n: 0, ask: { what: "popup", id: item.id, x: r.right, y: r.bottom } });
+    });
+    return b;
+  }
+
   // ------------------------------------------------------------------
   // Address bar + suggestions
   // ------------------------------------------------------------------
@@ -1979,6 +2030,7 @@
     "tab-count": "tabCount",
     "capture": "capture",
     "time-machine": "timeMachine",
+    "addons-btn": "addons",
     "zoom": "zoom",
     "tab-search": "tabSearch",
     "home": "home",

@@ -35,6 +35,7 @@
   }
 
   var ICONS = {
+    puzzle: "M6.2 4.2a1.7 1.7 0 1 1 3.4 0h2.6a.8.8 0 0 1 .8.8v2.4a1.7 1.7 0 1 0 0 3.4v2.4a.8.8 0 0 1-.8.8H3.4a.8.8 0 0 1-.8-.8v-2.6a1.7 1.7 0 1 0 0-3.4V5a.8.8 0 0 1 .8-.8Z",
     search: circle(7.2, 7.2, 4.2) + "M10.4 10.4l3 3",
     globe: circle(8, 8, 5.5) + "M2.5 8h11M8 2.5c1.6 1.6 2.3 3.4 2.3 5.5S9.6 11.9 8 13.5C6.4 11.9 5.7 10.1 5.7 8S6.4 4.1 8 2.5Z",
     clock: circle(8, 8, 5.5) + "M8 5v3.2l2 1.3",
@@ -1416,6 +1417,7 @@
     timeMachine: { render: renderTimeMachine, fade: true },
     workspaces: { render: renderWorkspaces, fade: true },
     webApps: { render: renderWebApps, fade: true },
+    addons: { render: renderAddons, fade: true },
   };
 
   // ------------------------------------------------------------------
@@ -1635,6 +1637,51 @@
     };
   }
 
+  // ------------------------------------------------------------------
+  // Add-ons
+  // ------------------------------------------------------------------
+
+  function renderAddons(content) {
+    var items = Array.isArray(content.items) ? content.items : [];
+    function ask(what, data) { MB.send({ cmd: "addons", n: 0, ask: Object.assign({ what: what }, data) }); }
+
+    refs = {};
+    panel.appendChild(head(icon("puzzle"), MB.t("addonsPanel.title")));
+    if (items.length) {
+      var list = el("div", "addon-list");
+      items.forEach(function (item) {
+        var line = el("div", "addon-line");
+        // The browser knows where this panel hangs, so the one of the add-on takes its place.
+        var row = button("row", null, MB.single(function () { ask("popup", { id: item.id, x: 0, y: 0 }); }));
+        row.disabled = !item.opens;
+        if (item.icon) {
+          var img = new Image(16, 16);
+          img.alt = "";
+          img.src = item.icon;
+          row.appendChild(img);
+        } else {
+          row.appendChild(icon("puzzle"));
+        }
+        row.appendChild(el("span", "row-title", item.name));
+        row.title = item.name;
+        var pin = button("icon-btn", null, function () { ask("setPinned", { id: item.id, on: !item.pinned }); });
+        pin.title = MB.t(item.pinned ? "addonsPanel.unpin" : "addonsPanel.pin");
+        pin.setAttribute("aria-label", pin.title + ": " + item.name);
+        pin.setAttribute("aria-pressed", String(!!item.pinned));
+        pin.appendChild(icon("pin"));
+        line.append(row, pin);
+        list.appendChild(line);
+      });
+      panel.appendChild(list);
+    } else {
+      panel.appendChild(el("p", "empty", MB.t("addonsPanel.empty")));
+    }
+    panel.appendChild(foot(MB.t("addonsPanel.manage"), function () {
+      MB.send({ cmd: "openPage", page: "addons" });
+      close();
+    }));
+  }
+
   // Drop the panel's DOM, timer, state and inline styles.
   function reset() {
     clearTimeout(timer);
@@ -1691,7 +1738,7 @@
   document.addEventListener("visibilitychange", refocus);
 
   // Popovers close when they lose focus (a click anywhere else).
-  var CLOSE_ON_BLUR = ["bookmark", "shield", "downloads", "tabSearch", "contextMenu", "passwordAutofill", "timeMachine", "workspaces", "webApps"];
+  var CLOSE_ON_BLUR = ["bookmark", "shield", "downloads", "tabSearch", "contextMenu", "passwordAutofill", "timeMachine", "workspaces", "webApps", "addons"];
 
   window.addEventListener("blur", function () {
     if (!current || CLOSE_ON_BLUR.indexOf(current.panel) < 0) return;

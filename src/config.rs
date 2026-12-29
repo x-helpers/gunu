@@ -512,6 +512,8 @@ pub struct ToolbarButtons {
     /// The zoom level in the address bar, while it isn't the usual one.
     pub zoom: bool,
     pub time_machine: bool,
+    #[serde(deserialize_with = "known")]
+    pub addons: bool,
     pub order: Vec<String>,
 }
 
@@ -536,6 +538,7 @@ impl Default for ToolbarButtons {
             tab_count: false,
             zoom: true,
             time_machine: true,
+            addons: true,
             order: default_toolbar_order(),
         }
     }
@@ -553,6 +556,7 @@ pub fn default_toolbar_order() -> Vec<String> {
         "splitView",
         "capture",
         "timeMachine",
+        "addons",
         "downloads",
         "privateWindow",
         "stats",
@@ -1366,6 +1370,7 @@ impl Config {
             smart_screen: self.privacy.smart_screen,
             capture_videos: self.performance.capture_videos,
             share_sites: self.performance.share_sites,
+            proxy_relay: crate::platform::PROXY_AT_START && crate::addons::with(|all| all.uses_proxy()),
         }
     }
 
@@ -1623,6 +1628,11 @@ impl Paths {
 
     pub fn config_file(&self) -> PathBuf {
         self.config_dir.join(CONFIG_FILE)
+    }
+
+    /// The add-ons, their list and what they keep.
+    pub fn addons_dir(&self) -> PathBuf {
+        self.config_dir.join("addons")
     }
 
     pub fn time_machine_file(&self) -> PathBuf {

@@ -209,6 +209,10 @@ fn browser_args(switches: EngineSwitches) -> String {
     if switches.share_sites {
         args.push_str(" --process-per-site");
     }
+    if switches.proxy_relay {
+        // The engine never asks a proxy for this computer.
+        args.push_str(&format!(" --proxy-server={}", crate::proxy_relay::address()));
+    }
     if !switches.hardware_acceleration {
         args.push_str(" --disable-gpu");
     } else if switches.capture_videos {
@@ -1366,7 +1370,7 @@ pub fn take_picture(view: &WebView, sharp: bool, done: PictureDone) {
 
 /// Ask the engine through the protocol of the developer tools. No tools open for that, and the page
 /// can't tell. `done` gets the answer as JSON.
-fn devtools(engine: &ICoreWebView2, method: &str, parameters: &serde_json::Value, done: impl FnOnce(Option<String>) + 'static) {
+pub(super) fn devtools(engine: &ICoreWebView2, method: &str, parameters: &serde_json::Value, done: impl FnOnce(Option<String>) + 'static) {
     let handler = CallDevToolsProtocolMethodCompletedHandler::create(Box::new(move |result, answer| {
         done(result.is_ok().then_some(answer));
         Ok(())
@@ -1378,17 +1382,17 @@ fn devtools(engine: &ICoreWebView2, method: &str, parameters: &serde_json::Value
     }
 }
 
-fn json_of(answer: Option<String>) -> serde_json::Value {
+pub(super) fn json_of(answer: Option<String>) -> serde_json::Value {
     answer.and_then(|a| serde_json::from_str(&a).ok()).unwrap_or_default()
 }
 
 /// A value in the answer of [`devtools`].
-fn value_in<'a>(answer: &'a serde_json::Value, path: &str) -> &'a serde_json::Value {
+pub(super) fn value_in<'a>(answer: &'a serde_json::Value, path: &str) -> &'a serde_json::Value {
     answer.pointer(path).unwrap_or(&serde_json::Value::Null)
 }
 
 /// The frame that is the page itself.
-fn main_frame(engine: &ICoreWebView2, done: impl FnOnce(Option<String>) + 'static) {
+pub(super) fn main_frame(engine: &ICoreWebView2, done: impl FnOnce(Option<String>) + 'static) {
     devtools(engine, "Page.getFrameTree", &json!({}), move |answer| {
         let answer = json_of(answer);
         done(value_in(&answer, "/frameTree/frame/id").as_str().map(str::to_string));
@@ -3347,6 +3351,7 @@ mod tests {
         smart_screen: false,
         capture_videos: true,
         share_sites: false,
+        proxy_relay: false,
     };
 
     #[test]

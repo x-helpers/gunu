@@ -59,7 +59,8 @@
     "capture": "Enregistrer une image de cette page",
     "tabCountOne": "{count} onglet ouvert. Cliquez pour rechercher un onglet.",
     "tabCountOther": "{count} onglets ouverts. Cliquez pour rechercher un onglet.",
-    "timeMachine": "Machine à remonter le temps"
+    "timeMachine": "Machine à remonter le temps",
+    "addons": "Extensions"
   },
   "tabs": {
     "groupDefaultName": "Groupe",
@@ -402,7 +403,8 @@
       "showEngineIconHint": "Au début de la barre, dans un nouvel onglet et pendant la saisie.",
       "inlineCompletion": "Compléter les adresses pendant la saisie",
       "inlineCompletionHint": "Avec les pages de votre historique et de vos favoris.",
-      "btnTimeMachine": "Machine à remonter le temps"
+      "btnTimeMachine": "Machine à remonter le temps",
+      "btnAddons": "Extensions"
     },
     "performance": {
       "memorySaver": "Économie de mémoire",
@@ -920,7 +922,8 @@
       "safety": "smartscreen microsoft windows defender antivirus virus logiciel malveillant hameçonnage arnaque fichier bloqué exe programme télécharger protection",
       "scripts": "tampermonkey greasemonkey violentmonkey stylus userscript extension module complémentaire plugin",
       "memory": "ram mo mémoire vive consommation suspendre lent",
-      "machine": "historique archive versions git différences copie hors ligne stockage"
+      "machine": "historique archive versions git différences copie hors ligne stockage",
+      "addons": "extension module plugin xgn installer boutique typescript addon"
     },
     "tabs": {
       "sleeping": "Onglets en veille",
@@ -1891,5 +1894,79 @@
     "failed": "Impossible d’enregistrer l’espace de travail.",
     "tabsOne": "{count} onglet",
     "tabsOther": "{count} onglets"
+  },
+  "addons": {
+    "title": "Extensions",
+    "install": "Installer depuis un fichier",
+    "installHint": "Un paquet .xgn, ou un seul fichier .ts ou .js. Fonctionne sans internet.",
+    "search": "Rechercher des extensions",
+    "drop": "Déposez le fichier pour l’installer",
+    "empty": "Aucune extension pour l’instant",
+    "emptyHint": "Choisissez un fichier .xgn, ou déposez-le n’importe où sur cette page.",
+    "noMatch": "Aucune extension ne correspond à cette recherche",
+    "details": "Détails",
+    "remove": "Supprimer",
+    "options": "Options",
+    "back": "Toutes les extensions",
+    "on": "Activée",
+    "off": "Désactivée",
+    "turnOn": "Activer {name}",
+    "about": "À propos",
+    "version": "Version",
+    "size": "Taille",
+    "author": "Auteur",
+    "source": "Source",
+    "fromFile": "Un fichier de cet ordinateur",
+    "fromStore": "La boutique",
+    "permissions": "Autorisations",
+    "noPermissions": "Aucune autorisation particulière n’est nécessaire.",
+    "pin": "Afficher dans la barre d’outils",
+    "homepage": "Ouvrir son site",
+    "askInstall": "Ajouter « {name} » ?",
+    "askUpdate": "Mettre à jour « {name} » ?",
+    "can": "Elle peut :",
+    "newCan": "Nouveau dans cette version. Elle peut aussi :",
+    "versionChange": "La version {new} remplace la {old}. Ses données restent.",
+    "older": "Cette version est plus ancienne que la vôtre.",
+    "trust": "N’installez que des fichiers de personnes de confiance.",
+    "add": "Ajouter",
+    "update": "Mettre à jour",
+    "cancel": "Annuler",
+    "askRemove": "Supprimer « {name} » ?",
+    "removeNote": "Ses données seront supprimées aussi.",
+    "done": "« {name} » a été ajoutée",
+    "reading": "Lecture du fichier…",
+    "restart": "Fermez et rouvrez {app} une fois pour que le proxy d’une extension prenne effet.",
+    "private": "Les extensions ne fonctionnent pas dans les fenêtres privées. Ouvrez cette page dans une fenêtre normale pour les gérer.",
+    "store": "Dans la boutique",
+    "storeFailed": "La boutique est injoignable pour le moment.",
+    "storeEmpty": "La boutique est vide.",
+    "have": "Ajoutée",
+    "hint": "De petits programmes qui complètent le navigateur : changer de proxy, traduire une page.",
+    "may": {
+      "allSites": "Lire et modifier les pages de tous les sites",
+      "sites": "Lire et modifier les pages de {what}",
+      "proxy": "Choisir le proxy utilisé pour tous les sites",
+      "tabs": "Voir l’adresse et le titre de la page affichée",
+      "askAll": "Échanger des données avec n’importe quel serveur",
+      "ask": "Échanger des données avec {what}"
+    },
+    "errors": {
+      "notAPackage": "Ce fichier n’est pas une extension, ou il est endommagé.",
+      "tooLarge": "Ce fichier est trop volumineux pour une extension.",
+      "noManifest": "Ce n’est pas une extension : un paquet a besoin d’un manifest.json, et un script seul d’un en-tête avec ==Addon==.",
+      "manifest": "Un élément de son manifeste n’est pas valide :",
+      "missing": "Il manque un fichier dans le paquet :",
+      "script": "Un de ses scripts est illisible :",
+      "notSaved": "L’extension n’a pas pu être enregistrée. Vérifiez l’espace libre sur le disque.",
+      "store": "La boutique n’a pas envoyé correctement cette extension."
+    }
+  },
+  "addonsPanel": {
+    "title": "Extensions",
+    "empty": "Les extensions installées apparaissent ici.",
+    "manage": "Gérer les extensions",
+    "pin": "Afficher dans la barre d’outils",
+    "unpin": "Retirer de la barre d’outils"
   }
 }

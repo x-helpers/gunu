@@ -1,0 +1,12 @@
+{
+  "xgn": 1,
+  "id": "translate",
+  "name": "Translate",
+  "version": "1.0.0",
+  "description": "Translates a page, the text that you select, or what you type. The text goes to Google when you ask for it, and never before.",
+  "icon": "icon.png",
+  "permissions": ["storage", "tabs"],
+  "hosts": ["translate.googleapis.com"],
+  "content": [{ "matches": ["*"], "js": ["page.ts"] }],
+  "popup": { "page": "popup.html", "width": 340 }
+}

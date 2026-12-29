@@ -395,6 +395,7 @@ fn build_agent(from: &str) -> ureq::Agent {
         // For each read: a limit for the whole body would cut every download that takes longer.
         .timeout_per_read(Some(Duration::from_secs(60)))
         .max_redirects(0)
+        .proxy(crate::proxy::for_own_requests())
         .http_status_as_error(false)
         .build();
     outside::Guard::new(from).agent(config)

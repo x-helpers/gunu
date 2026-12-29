@@ -1,0 +1,11 @@
+{
+  "xgn": 1,
+  "id": "proxy-switch",
+  "name": "Proxy Switch",
+  "version": "1.0.0",
+  "description": "Changes between proxy servers with one click, or picks one for each site by itself.",
+  "icon": "icon.png",
+  "permissions": ["proxy", "storage", "tabs"],
+  "popup": { "page": "popup.html", "width": 300 },
+  "options": "options.html"
+}

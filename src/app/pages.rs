@@ -231,6 +231,9 @@ impl Browser {
                 "isPrivate": self.is_private(),
             }),
             Capability::TimeMachine => self.machine_state(),
+            Capability::Addons => self.addons_state(),
+            // It asks by itself.
+            Capability::Addon => json!({ "type": "state" }),
             Capability::ErrorPage => self.error_state_payload(tab),
             Capability::Chrome | Capability::Overlay | Capability::Web => json!({ "type": "state" }),
         }
@@ -273,7 +276,7 @@ impl Browser {
     /// Reply to an internal page, re-checking that the tab still shows that
     /// page (it could have navigated away in the meantime).
     pub(super) fn send_to_page(&self, tab: TabId, cap: Capability, value: &serde_json::Value) {
-        if matches!(cap, Capability::Web | Capability::Chrome | Capability::Overlay) {
+        if matches!(cap, Capability::Web | Capability::Addon | Capability::Chrome | Capability::Overlay) {
             return;
         }
         let Some(view) = self.views.view(tab) else { return };
@@ -1194,6 +1197,8 @@ impl Browser {
             } else if let Some(dir) = path.parent().filter(|d| d.is_dir()) {
                 platform::open_path(dir);
             }
+        } else if completed && path.is_file() && super::addons::is_package(&path) && self.is_normal() {
+            self.open_addon_file(path);
         } else if completed && path.is_file() {
             // Without the mark of a download the system would start it and ask nothing: the file manager
             // of the person decides then.
@@ -1371,7 +1376,7 @@ impl Browser {
         let tab = match source {
             Source::Tab(id) => id,
             Source::Overlay => return self.hide_overlay(),
-            Source::Chrome => return,
+            Source::Chrome | Source::AddonPopup => return,
         };
         let kind = match msg {
             M::ImportFromBrowser { .. }
@@ -1444,6 +1449,7 @@ impl Browser {
         let _ = std::fs::remove_file(self.paths.userscripts_file());
         let _ = std::fs::remove_file(self.paths.workspaces_file());
         super::webapps::forget_all(&self.paths);
+        self.remove_all_addons();
         self.workspace = None;
         self.paths.wallpaper().remove();
         self.notes_text.clear();
@@ -2420,6 +2426,23 @@ pub(crate) fn run_network_diagnostics(url: &str, fallback_host: &str) -> serde_j
     use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
 
     let (host, port) = target_host_and_port(url, fallback_host);
+
+    // A look straight at the site would go around the proxy that an add-on chose.
+    if matches!(crate::proxy::for_engine(), crate::proxy::ForEngine::Relay(_)) {
+        let start = Instant::now();
+        let reached = crate::proxy_relay::reaches(&host, port);
+        let time = reached.then(|| u64::try_from(start.elapsed().as_millis()).unwrap_or(u64::MAX));
+        return json!({
+            "type": "diagnosticsResult",
+            "host": host,
+            "port": port,
+            "networkOk": true,
+            "dnsOk": true,
+            "dnsIps": [],
+            "tcpOk": reached,
+            "latencyMs": time,
+        });
+    }
 
     let probe_primary: SocketAddr = "1.1.1.1:443".parse().expect("static socket addr");
     let probe_fallback: SocketAddr = "8.8.8.8:53".parse().expect("static socket addr");

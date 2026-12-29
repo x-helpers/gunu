@@ -38,6 +38,7 @@ use wry::{
 
 use crate::loads::LoadSeq;
 use crate::app::{ScriptKind, UserEvent};
+use crate::addons;
 use crate::branding::PROTOCOL_SCHEME;
 use crate::config::Paths;
 use crate::drawer;
@@ -139,6 +140,10 @@ impl Layout {
         }
     }
 }
+
+/// Whether the theme of the browser is a dark one, for the pages of add-ons. The threads that serve files
+/// read it.
+static DARK_PAGES: AtomicBool = AtomicBool::new(true);
 
 /// What a tab's web view may load.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -244,6 +249,13 @@ impl Drop for ViewLoads {
     }
 }
 
+/// The panel of an add-on. It exists only while it is open.
+struct AddonPopup {
+    view: WebView,
+    bounds: Cell<Rect>,
+    visible: bool,
+}
+
 struct Overlay {
     view: WebView,
     bounds: Cell<Rect>,
@@ -277,6 +289,7 @@ pub struct Views {
     parked: Vec<WebView>,
     split: Option<SplitView>,
     overlay: Option<Overlay>,
+    addon_popup: Option<AddonPopup>,
     chrome: WebView,
     engine: Engine,
     /// Of every normal window.
@@ -344,7 +357,7 @@ impl From<wry::Error> for ViewError {
 }
 
 /// 128-bit unguessable token from the OS-seeded std hasher keys.
-fn new_token() -> String {
+pub(crate) fn new_token() -> String {
     let mut out = String::with_capacity(32);
     for salt in 0..2u64 {
         let mut h = RandomState::new().build_hasher();
@@ -635,6 +648,9 @@ impl Views {
                 }
             }
         };
+        if !is_private {
+            DARK_PAGES.store(theme_colors.dark, Ordering::Relaxed);
+        }
         let engine = Engine::new(&chrome, paths, downloads.clone(), filter_rules);
         {
             let sig_proxy = proxy.clone();
@@ -649,6 +665,7 @@ impl Views {
             parked: Vec::new(),
             split: None,
             overlay: None,
+            addon_popup: None,
             chrome,
             engine,
             context,
@@ -695,6 +712,9 @@ impl Views {
 
     pub fn set_window_theme(&mut self, colors: WindowThemeColors) {
         self.dark_pages = colors.dark_pages;
+        if !self.is_private {
+            DARK_PAGES.store(colors.dark, Ordering::Relaxed);
+        }
         self.text_color = colors.text;
         self.bg_rgba = (colors.bg.0, colors.bg.1, colors.bg.2, 255);
         self.window.set_theme(Some(if colors.dark { Theme::Dark } else { Theme::Light }));
@@ -1526,6 +1546,103 @@ impl Views {
         self.overlay.as_ref().is_some_and(|o| o.visible)
     }
 
+    /// Run the body of a function in the page of a tab, in a world that the page can't see.
+    pub fn call_in_world(&self, id: TabId, world: &str, body: &str, done: platform::PageText) {
+        match self.tabs.get(&id).filter(|t| t.kind == ViewKind::Web) {
+            Some(t) => platform::call_in_world(&t.view, world, body, done),
+            None => done(None),
+        }
+    }
+
+    /// Load the panel of an add-on. It shows with [`Self::show_addon_popup`], once it says how high it is.
+    /// It has a process of its own, so a mistake in it takes nothing of ours along.
+    pub fn open_addon_popup(&mut self, url: &str, rect: LogicalRect) -> Result<(), ViewError> {
+        self.addon_popup = None;
+        let options = EngineOptions {
+            switches: self.switches,
+            is_chrome: true,
+            is_private: self.is_private,
+            dark_pages: self.dark_pages,
+            remember_forms: false,
+            block_third_party_cookies: false,
+            block_webgl: false,
+            webrtc_ip_protection: false,
+            site_databases: false,
+        };
+        let (ipc_proxy, window_id) = (self.proxy.clone(), self.window_id);
+        let bounds = self.popup_bounds(rect);
+        let context = Rc::clone(&self.context);
+        let mut context = context.borrow_mut();
+        let register = !context.is_custom_protocol_registered(PROTOCOL_SCHEME);
+        let addon = protocol::addon_file_of(url).map(|(id, _)| id);
+        let builder = WebViewBuilder::new_with_web_context(&mut context);
+        let builder = with_protocol(
+            builder,
+            Arc::clone(&self.language),
+            Arc::clone(&self.wallpaper),
+            register,
+            &self.favicons,
+            &self.storage,
+            &self.time_machine,
+        )
+        .with_url(protocol::to_load_url(url))
+        .with_bounds(bounds)
+        .with_visible(false)
+        .with_focused(false)
+        .with_background_color(self.bg_rgba)
+        .with_devtools(cfg!(debug_assertions))
+        .with_hotkeys_zoom(false)
+        .with_clipboard(true)
+        .with_ipc_handler(move |req| {
+            let _ = ipc_proxy.send_event(UserEvent::Ipc {
+                window: window_id,
+                source: Source::AddonPopup,
+                url: req.uri().to_string(),
+                body: req.into_body(),
+            });
+        })
+        // Only pages of the same add-on.
+        .with_navigation_handler(move |url| protocol::addon_file_of(&url).is_some_and(|(id, _)| Some(id) == addon))
+        .with_new_window_req_handler(|_, _| NewWindowResponse::Deny);
+        let builder = platform::share_engine(builder, &self.chrome);
+        let builder = platform::configure_builder(builder, options);
+        let view = self.host.build(&self.window, builder)?;
+        self.engine.watch_keys(&view);
+        self.addon_popup = Some(AddonPopup { view, bounds: Cell::new(bounds), visible: false });
+        Ok(())
+    }
+
+    fn popup_bounds(&self, rect: LogicalRect) -> Rect {
+        let scale = self.window.scale_factor();
+        Rect {
+            position: PhysicalPosition::new((rect.x * scale).round() as i32, (rect.y * scale).round() as i32).into(),
+            size: PhysicalSize::new((rect.width * scale).round() as u32, (rect.height * scale).round().max(1.0) as u32).into(),
+        }
+    }
+
+    pub fn show_addon_popup(&mut self, rect: LogicalRect) {
+        let bounds = self.popup_bounds(rect);
+        let Some(p) = &mut self.addon_popup else { return };
+        place(&p.view, &p.bounds, bounds);
+        if !std::mem::replace(&mut p.visible, true) {
+            let _ = p.view.set_visible(true);
+            platform::raise(&p.view);
+            platform::focus_view(&p.view);
+        }
+    }
+
+    pub fn close_addon_popup(&mut self) {
+        self.addon_popup = None;
+    }
+
+    pub fn eval_addon_popup(&self, js: &str) {
+        if let Some(p) = &self.addon_popup
+            && let Err(e) = p.view.evaluate_script(js)
+        {
+            tracing::warn!("script for the panel of an add-on failed: {e}");
+        }
+    }
+
     /// Create the overlay view if needed, for a panel that opens now or (`open` false) may open
     /// soon. Returns true if it was just created (its page is not ready yet).
     pub fn ensure_overlay(&mut self, open: bool) -> Result<bool, ViewError> {
@@ -1725,6 +1842,41 @@ fn with_protocol<'a>(
                     key,
                     respond: Box::new(move |icon| responder.respond(protocol::favicon_response(icon))),
                 }),
+            }
+            return;
+        }
+        if let Some(id) = protocol::addon_icon_of(&uri) {
+            let icon = addons::with(|all| {
+                let icon = &all.find(&id)?.manifest.icon;
+                all.file(&id, icon).filter(|_| !icon.is_empty())
+            });
+            match icon {
+                Some(path) => storage.send(Job::ReadFile {
+                    path,
+                    respond: Box::new(move |file| {
+                        responder.respond(protocol::favicon_response(file.map(|png| ("image/png".into(), png))));
+                    }),
+                }),
+                None => responder.respond(protocol::favicon_response(None)),
+            }
+            return;
+        }
+        if let Some((id, name)) = protocol::addon_file_of(&uri) {
+            if name == addons::runtime::SCRIPT {
+                let locale = language.read().map(|g| g.clone()).unwrap_or_else(|_| "en".to_string());
+                let popup = uri.ends_with("?popup");
+                let dark = DARK_PAGES.load(Ordering::Relaxed);
+                let about = addons::runtime::About { locale: &locale, dark };
+                let script = addons::with(|all| all.active(&id).map(|a| addons::runtime::page_script(a, popup, &about)));
+                return responder.respond(protocol::addon_response(&name, false, script.map(String::into_bytes)));
+            }
+            let popup_page = addons::with(|all| all.find(&id)?.manifest.popup.as_ref().map(|p| p.page == name)).unwrap_or(false);
+            match addons::with(|all| all.file(&id, &name)) {
+                Some(path) => storage.send(Job::ReadFile {
+                    path,
+                    respond: Box::new(move |file| responder.respond(protocol::addon_response(&name, popup_page, file))),
+                }),
+                None => responder.respond(protocol::addon_response(&name, false, None)),
             }
             return;
         }

@@ -185,6 +185,10 @@ pub fn preconnect_origin(url: &str, timeout: Duration) -> Result<Duration, Strin
     let port = parsed.port_or_known_default().ok_or_else(|| "unknown port".to_string())?;
     let timeout = if timeout.is_zero() { Duration::from_millis(1) } else { timeout };
 
+    // Straight to the site would go around the proxy that an add-on chose.
+    if crate::proxy::for_engine() != crate::proxy::ForEngine::System {
+        return Err("no preconnect through a proxy".into());
+    }
     let start = Instant::now();
     let addrs: Vec<_> = (host, port)
         .to_socket_addrs()
@@ -234,6 +238,7 @@ pub fn prefetch_document(url: &str, cache: &mut PrefetchCache, timeout: Duration
         .timeout_global(Some(timeout))
         .timeout_connect(Some(timeout.min(Duration::from_secs(5))))
         .max_redirects(3)
+        .proxy(crate::proxy::for_own_requests())
         .http_status_as_error(false)
         .user_agent("Gunwale-Preload/1.0")
         .build();

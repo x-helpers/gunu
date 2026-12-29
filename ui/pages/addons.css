@@ -1,0 +1,269 @@
+/* Add-ons: a bar with the search in the middle, cards, and the details of one. */
+.addons-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 1fr minmax(180px, 640px) 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-page);
+}
+
+.addons-bar h1 {
+  font-size: var(--text-xl);
+}
+
+.addons-bar .btn {
+  justify-self: end;
+}
+
+.addons-page {
+  width: min(1200px, 100%);
+  margin: 0 auto;
+  padding: 24px 24px 72px;
+}
+
+.addons-page > .notice-box {
+  margin-bottom: 16px;
+}
+
+.notice-box.problem {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text-primary);
+}
+
+.problem p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.problem code {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+}
+
+.addon-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+  gap: 12px;
+}
+
+.addon-card {
+  min-height: 160px;
+  display: grid;
+  grid-template: "icon text" 1fr "actions actions" auto / 48px minmax(0, 1fr);
+  gap: 12px 16px;
+  padding: 16px;
+}
+
+.addon-icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--radius);
+  color: var(--text-secondary);
+}
+
+.addon-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.addon-icon .icon {
+  width: 32px;
+  height: 32px;
+}
+
+.is-off .addon-icon {
+  opacity: 0.45;
+}
+
+.addon-text {
+  min-width: 0;
+}
+
+.addon-name {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.addon-name h2 {
+  overflow: hidden;
+  font-size: var(--text-md);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.addon-name span {
+  flex: none;
+  color: var(--text-tertiary);
+  font-size: var(--text-sm);
+}
+
+.addon-about {
+  display: -webkit-box;
+  margin: 4px 0 0;
+  overflow: hidden;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.addon-actions {
+  grid-area: actions;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.addon-actions input.switch,
+.addon-actions .btn.end {
+  margin-left: auto;
+}
+
+.addons-none {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12vh 24px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.addons-none .icon {
+  width: 40px;
+  height: 40px;
+  stroke-width: 1;
+}
+
+.addons-none h2 {
+  color: var(--text-primary);
+  font-size: var(--text-lg);
+}
+
+.addons-none p {
+  margin: 0;
+}
+
+#store {
+  margin-top: 40px;
+}
+
+#store > h2 {
+  margin-bottom: 12px;
+  font-size: var(--text-lg);
+}
+
+/* ---------- Details of one ---------- */
+.addon-details {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.addon-details > .btn {
+  margin: 0 0 12px -14px;
+}
+
+.addon-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+}
+
+.addon-head h2 {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--text-xl);
+}
+
+.addon-part {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.addon-part h3 {
+  font-size: var(--text-md);
+}
+
+.addon-part p,
+.can {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.can {
+  padding-left: 18px;
+}
+
+.can li + li {
+  margin-top: 4px;
+}
+
+label.addon-part {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* ---------- The question before something is installed ---------- */
+.ask-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.ask-head h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.modal .can {
+  color: var(--text-primary);
+}
+
+.modal .can-box p {
+  margin: 0;
+}
+
+.drop-cue {
+  position: fixed;
+  inset: 12px;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--accent);
+  border-radius: var(--radius-xl);
+  background: var(--scrim);
+  color: #ffffff;
+  font-size: var(--text-xl);
+  pointer-events: none;
+}
+
+@media (max-width: 720px) {
+  .addons-bar {
+    grid-template-columns: 1fr auto;
+  }
+
+  .addons-bar .list-search {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}

@@ -12,6 +12,7 @@
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
+use crate::addons::ask::{Ask as AddonAsk, Call};
 use crate::config::{Config, NewTabPrefs, QuickLink};
 use crate::migration::{DuplicatePolicy, HistoryRange};
 use crate::navigation::SearchEngine;
@@ -29,6 +30,8 @@ pub enum Source {
     /// The overlay view (Omnibox suggestions, find bar, popovers).
     Overlay,
     Tab(TabId),
+    /// The panel of an add-on, under its button.
+    AddonPopup,
 }
 
 /// What a sender is allowed to do.
@@ -61,6 +64,10 @@ pub enum Capability {
     Stats,
     /// `scheme://timemachine`: saved pages and sessions.
     TimeMachine,
+    /// `scheme://addons`: installs, turns off and removes add-ons.
+    Addons,
+    /// A page of an add-on. Which one is in its address, and its manifest says what it may do.
+    Addon,
     /// Any website: keyboard shortcuts and token-verified login events only.
     Web,
 }
@@ -85,6 +92,10 @@ impl Capability {
                 Some(InternalPage::Overlay) => Capability::Overlay,
                 _ => Capability::Web,
             },
+            Source::AddonPopup => match protocol::page_of(url) {
+                Some(InternalPage::Addon) => Capability::Addon,
+                _ => Capability::Web,
+            },
             Source::Tab(_) => match protocol::page_of(url) {
                 Some(InternalPage::Settings) => Capability::Settings,
                 Some(InternalPage::History) => Capability::History,
@@ -96,6 +107,8 @@ impl Capability {
                 Some(InternalPage::Passwords) => Capability::Passwords,
                 Some(InternalPage::Error) => Capability::ErrorPage,
                 Some(InternalPage::Stats) => Capability::Stats,
+                Some(InternalPage::Addons) => Capability::Addons,
+                Some(InternalPage::Addon) => Capability::Addon,
                 // A saved page has the same host, and no rights at all.
                 Some(InternalPage::TimeMachine) if protocol::saved_page_of(url).is_none() => Capability::TimeMachine,
                 Some(InternalPage::TimeMachine) => Capability::Web,
@@ -845,6 +858,18 @@ pub enum IpcMessage {
         n: u32,
         ask: Ask,
     },
+    /// About the add-ons, from our own pages. The answer repeats `n`.
+    Addons {
+        #[serde(default)]
+        n: u32,
+        ask: AddonAsk,
+    },
+    /// From a page of an add-on.
+    Addon {
+        #[serde(default)]
+        n: u64,
+        ask: Call,
+    },
 }
 
 fn default_true() -> bool {
@@ -896,6 +921,7 @@ pub enum Panel {
     HoverCard,
     PasswordAutofill,
     TimeMachine,
+    Addons,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -927,6 +953,7 @@ pub enum PageName {
     Passwords,
     Stats,
     TimeMachine,
+    Addons,
 }
 
 impl PageName {
@@ -940,6 +967,7 @@ impl PageName {
             Self::Passwords => InternalPage::Passwords,
             Self::Stats => InternalPage::Stats,
             Self::TimeMachine => InternalPage::TimeMachine,
+            Self::Addons => InternalPage::Addons,
         }
     }
 }
@@ -951,9 +979,14 @@ impl IpcMessage {
         if let Self::TimeMachine { ask, .. } = self {
             return ask.is_action();
         }
+        // An add-on's page asks by itself. A click in it is seen as in any other page.
+        if let Self::Addons { ask, .. } = self {
+            return ask.is_action();
+        }
         !matches!(
             self,
             Self::Ready
+                | Self::Addon { .. }
                 | Self::PageDrawn { .. }
                 // Counts once its token is checked.
                 | Self::PageUsed { .. }
@@ -1042,7 +1075,10 @@ impl IpcMessage {
             | Self::VaultWipeAll { .. }
             | Self::PasswordPromptAction { .. }
             // Neither saves nor shows anything there.
-            | Self::TimeMachine { .. } => false,
+            | Self::TimeMachine { .. }
+            // No add-on sees a private window.
+            | Self::Addons { .. }
+            | Self::Addon { .. } => false,
 
             // The window, its tabs and its panels.
             Self::Ready
@@ -1204,6 +1240,9 @@ pub fn authorize(cap: Capability, body: &str, tab_token: Option<&str>) -> Result
         Capability::Settings | Capability::Welcome | Capability::Passwords => 4 * 1024 * 1024,
         // A block of text to copy.
         Capability::TimeMachine => 1024 * 1024,
+        // A package, a third larger as text.
+        Capability::Addons => crate::addons::package::MOST_PACKED / 3 * 4 + 4096,
+        Capability::Addon => 2 * crate::addons::STORAGE_LIMIT,
         // The New Tab page takes pictures of up to 8 MB, a third more as text.
         Capability::Chrome if body.contains("\"setNewTabWallpaper\"") => 12 * 1024 * 1024,
         _ => 64 * 1024,
@@ -1248,6 +1287,13 @@ pub fn is_allowed(cap: Capability, msg: &IpcMessage) -> bool {
     use IpcMessage as M;
     if let M::TimeMachine { ask, .. } = msg {
         return ask.is_allowed(cap);
+    }
+    if let M::Addons { ask, .. } = msg {
+        return ask.is_allowed(cap);
+    }
+    // Each call is compared with the manifest where it is answered.
+    if matches!(msg, M::Addon { .. }) {
+        return cap == Capability::Addon;
     }
     if matches!(msg, M::PageDrawn { .. } | M::PageUsed { .. } | M::PageTyped { .. } | M::LinkClicked { .. }) {
         return !matches!(cap, Capability::Chrome | Capability::Overlay);
@@ -1503,7 +1549,8 @@ pub fn is_allowed(cap: Capability, msg: &IpcMessage) -> bool {
                 M::Ready | M::GetState | M::GetStats { .. } | M::ResetStats { .. } | M::OpenPage { .. }
             )
         }
-        Capability::TimeMachine => matches!(msg, M::GetState | M::OpenPage { .. }),
+        Capability::TimeMachine | Capability::Addons => matches!(msg, M::GetState | M::OpenPage { .. }),
+        Capability::Addon => false,
         Capability::Web => matches!(msg, M::LoginEvent { .. }),
     }
 }

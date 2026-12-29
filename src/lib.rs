@@ -4,6 +4,7 @@
 //! Product identity constants live in [`branding`].
 
 pub mod adblock;
+pub mod addons;
 pub mod app;
 pub mod assets;
 pub mod autocomplete;
@@ -37,6 +38,8 @@ pub mod platform;
 pub mod preload;
 pub mod privacy;
 pub mod private_mode;
+pub mod proxy;
+pub mod proxy_relay;
 pub mod protocol;
 mod public_suffix;
 pub mod release_notes;

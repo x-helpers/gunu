@@ -1082,6 +1082,43 @@ button.pill:hover {
   background: var(--accent);
 }
 
+/* The buttons of add-ons, each with its own picture. */
+#addon-buttons {
+  display: flex;
+  flex: none;
+}
+
+#addon-buttons[hidden] {
+  display: none;
+}
+
+.addon-btn {
+  position: relative;
+}
+
+.addon-btn img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
+.addon-badge {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  max-width: calc(100% - 2px);
+  overflow: hidden;
+  padding: 0 3px;
+  border-radius: var(--radius-xs);
+  background: #5f6368;
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: var(--weight-semibold);
+  line-height: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
 /* Downloads button with a progress ring. */
 #downloads {
   position: relative;
@@ -1242,7 +1279,7 @@ button.pill:hover {
 :root[data-layout="compact"] #energy-indicator { order: 8; }
 :root[data-layout="compact"] #update-pill { order: 9; }
 :root[data-layout="compact"] #sleep-indicator { order: 10; }
-:root[data-layout="compact"] :is(#tab-count, #tab-search, #bookmarks-btn, #split-btn, #capture, #time-machine) { order: 11; }
+:root[data-layout="compact"] :is(#tab-count, #tab-search, #bookmarks-btn, #split-btn, #capture, #time-machine, #addon-buttons, #addons-btn) { order: 11; }
 :root[data-layout="compact"] #downloads { order: 12; }
 :root[data-layout="compact"] #new-private { order: 13; }
 :root[data-layout="compact"] #stats-btn { order: 15; }
@@ -1255,7 +1292,7 @@ button.pill:hover {
 
 /* ---------- Window of an installed site: back, reload, its name ---------- */
 
-:root[data-app] :is(#tabs, #new-tab, #omnibox, #status-pills, #forward:disabled, #home, #tool-row > .icon-btn:not(#downloads.active)) {
+:root[data-app] :is(#tabs, #new-tab, #omnibox, #status-pills, #forward:disabled, #home, #addon-buttons, #tool-row > .icon-btn:not(#downloads.active)) {
   display: none;
 }
 
@@ -1844,7 +1881,7 @@ button.pill:hover {
    gives way is reachable elsewhere: shortcuts, Settings and the New Tab menu. */
 
 @media (max-width: 1160px) {
-  :root[data-layout="compact"] :is(#stats-btn, #new-private, #energy-indicator, #sleep-indicator, #tab-count, #bookmarks-btn, #split-btn, #capture, #time-machine) {
+  :root[data-layout="compact"] :is(#stats-btn, #new-private, #energy-indicator, #sleep-indicator, #tab-count, #bookmarks-btn, #split-btn, #capture, #time-machine, #addon-buttons) {
     display: none;
   }
 }
@@ -1866,6 +1903,7 @@ button.pill:hover {
   #split-btn,
   #capture,
   #time-machine,
+  #addon-buttons,
   #energy-indicator,
   #sleep-indicator,
   #update-pill:not(.ready) {

@@ -59,7 +59,8 @@
     "capture": "Save a picture of this page",
     "tabCountOne": "{count} open tab. Click to search tabs.",
     "tabCountOther": "{count} open tabs. Click to search tabs.",
-    "timeMachine": "Time Machine"
+    "timeMachine": "Time Machine",
+    "addons": "Add-ons"
   },
   "tabs": {
     "groupDefaultName": "Group",
@@ -402,7 +403,8 @@
       "showEngineIconHint": "At the start of the bar, on a new tab and while you type.",
       "inlineCompletion": "Complete addresses while you type",
       "inlineCompletionHint": "With pages from your history and bookmarks.",
-      "btnTimeMachine": "Time Machine"
+      "btnTimeMachine": "Time Machine",
+      "btnAddons": "Add-ons"
     },
     "performance": {
       "memorySaver": "Memory Saver",
@@ -920,7 +922,8 @@
       "safety": "smartscreen microsoft windows defender antivirus virus malware phishing scam unsafe blocked file exe program download protection",
       "scripts": "tampermonkey greasemonkey violentmonkey stylus userscript user script extension add-on plugin",
       "memory": "ram mb usage suspend discard freeze slow",
-      "machine": "snapshot history archive versions git diff backup offline copy storage"
+      "machine": "snapshot history archive versions git diff backup offline copy storage",
+      "addons": "extension plugin xgn install store typescript"
     },
     "tabs": {
       "sleeping": "Sleeping tabs",
@@ -1891,5 +1894,79 @@
     "failed": "The workspace could not be saved.",
     "tabsOne": "{count} tab",
     "tabsOther": "{count} tabs"
+  },
+  "addons": {
+    "title": "Add-ons",
+    "install": "Install from file",
+    "installHint": "A .xgn package, or a single .ts or .js file. Works without the internet.",
+    "search": "Search add-ons",
+    "drop": "Drop the file to install it",
+    "empty": "No add-ons yet",
+    "emptyHint": "Choose a .xgn file, or drop one anywhere on this page.",
+    "noMatch": "No add-on matches this search",
+    "details": "Details",
+    "remove": "Remove",
+    "options": "Options",
+    "back": "All add-ons",
+    "on": "On",
+    "off": "Off",
+    "turnOn": "Turn on {name}",
+    "about": "About",
+    "version": "Version",
+    "size": "Size",
+    "author": "Author",
+    "source": "Source",
+    "fromFile": "A file on this computer",
+    "fromStore": "The store",
+    "permissions": "Permissions",
+    "noPermissions": "It needs no special permission.",
+    "pin": "Show in the toolbar",
+    "homepage": "Open its website",
+    "askInstall": "Add “{name}”?",
+    "askUpdate": "Update “{name}”?",
+    "can": "It can:",
+    "newCan": "New in this version. It can also:",
+    "versionChange": "Version {new} takes the place of {old}. What it has saved stays.",
+    "older": "This version is older than the one you have.",
+    "trust": "Only install files from people you trust.",
+    "add": "Add",
+    "update": "Update",
+    "cancel": "Cancel",
+    "askRemove": "Remove “{name}”?",
+    "removeNote": "What it has saved is deleted too.",
+    "done": "“{name}” was added",
+    "reading": "Reading the file…",
+    "restart": "Close and open {app} once, so that the proxy of an add-on takes effect.",
+    "private": "Add-ons don’t run in private windows. Open this page in a normal window to manage them.",
+    "store": "From the store",
+    "storeFailed": "The store can’t be reached right now.",
+    "storeEmpty": "The store is empty.",
+    "have": "Added",
+    "hint": "Small programs that add something to the browser: change the proxy, translate a page.",
+    "may": {
+      "allSites": "Read and change the pages of all websites",
+      "sites": "Read and change the pages of {what}",
+      "proxy": "Choose the proxy that all websites go through",
+      "tabs": "See the address and the title of the page in front",
+      "askAll": "Exchange data with any server",
+      "ask": "Exchange data with {what}"
+    },
+    "errors": {
+      "notAPackage": "This file is not an add-on, or it is damaged.",
+      "tooLarge": "This file is too large for an add-on.",
+      "noManifest": "This is not an add-on: a package needs a manifest.json, and a single script a header with ==Addon==.",
+      "manifest": "Something in its manifest is not valid:",
+      "missing": "A file is missing in the package:",
+      "script": "One of its scripts can’t be read:",
+      "notSaved": "The add-on couldn’t be saved. Check the free space on the disk.",
+      "store": "The store didn’t send this add-on correctly."
+    }
+  },
+  "addonsPanel": {
+    "title": "Add-ons",
+    "empty": "Add-ons that you install appear here.",
+    "manage": "Manage add-ons",
+    "pin": "Show in the toolbar",
+    "unpin": "Remove from the toolbar"
   }
 }

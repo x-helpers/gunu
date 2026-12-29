@@ -37,6 +37,7 @@ const CONTEXT_MENU_WIDTH: f64 = 280.0;
 const PASSWORD_POPUP_WIDTH: f64 = 330.0;
 const TIME_MACHINE_WIDTH: f64 = 320.0;
 const MARGIN: f64 = 8.0;
+const ADDONS_WIDTH: f64 = 320.0;
 /// A popover closed this recently by losing focus counts as "toggled off".
 const REOPEN_GUARD: Duration = Duration::from_millis(300);
 /// Ignore unsolicited blur closes right after a popover opens (WebView2 focus handoff race).
@@ -58,12 +59,16 @@ pub(super) enum PanelKind {
     TimeMachine,
     Workspaces,
     WebApps,
+    /// The list behind the puzzle button.
+    Addons,
+    /// The page of an add-on. It has a view of its own, but opens and closes as the others do.
+    Addon,
 }
 
 impl PanelKind {
     /// Its button in the top bar shows that it is open.
     fn has_button(self) -> bool {
-        matches!(self, Self::Downloads | Self::Shield | Self::TabSearch | Self::Bookmark | Self::TimeMachine)
+        matches!(self, Self::Downloads | Self::Shield | Self::TabSearch | Self::Bookmark | Self::TimeMachine | Self::Addons | Self::Addon)
     }
 }
 
@@ -133,6 +138,15 @@ impl OverlayState {
         (self.panel == Some(kind)).then(|| self.opened_at.map_or(Duration::ZERO, |t| t.elapsed()))
     }
 
+    /// It closed just now, by the click that is being answered.
+    pub(super) fn just_closed(&self, kind: PanelKind) -> bool {
+        self.closed.is_some_and(|(k, at)| k == kind && at.elapsed() < REOPEN_GUARD)
+    }
+
+    pub(super) fn anchor_of(&self, kind: PanelKind) -> Option<LogicalRect> {
+        self.anchor.filter(|_| self.panel == Some(kind))
+    }
+
     fn should_ignore_close(&self, focus: bool, now: Instant) -> bool {
         !focus && self.opened_at.is_some_and(|t| now.saturating_duration_since(t) < OPEN_GRACE)
     }
@@ -155,6 +169,7 @@ fn panel_width(panel: Panel) -> f64 {
         Panel::HoverCard => HOVER_CARD_WIDTH,
         Panel::PasswordAutofill => PASSWORD_POPUP_WIDTH,
         Panel::TimeMachine => TIME_MACHINE_WIDTH,
+        Panel::Addons => ADDONS_WIDTH,
     }
 }
 
@@ -197,6 +212,9 @@ impl Browser {
             if prev_kind == Some(PanelKind::ContextMenu) {
                 platform::close_page_menu();
             }
+            if prev_kind == Some(PanelKind::Addon) {
+                self.popup_closed();
+            }
         }
         self.overlay.first_list = None;
         self.overlay.panel = Some(kind);
@@ -217,6 +235,15 @@ impl Browser {
         } else {
             self.overlay.pending = Some(js);
         }
+    }
+
+    /// A panel that is not one of the overlay's page.
+    pub(super) fn show_own_view(&mut self, kind: PanelKind, anchor: LogicalRect) {
+        self.overlay.panel = Some(kind);
+        self.overlay.anchor = Some(anchor);
+        self.overlay.opened_at = Some(Instant::now());
+        self.quiet_tooltips(true);
+        self.chrome_dirty = true;
     }
 
     pub(super) fn overlay_ready(&mut self) {
@@ -438,7 +465,11 @@ impl Browser {
                 self.overlay.tab_search_query.clear();
                 self.chrome_dirty = true;
             }
-            PanelKind::Downloads | PanelKind::Shield | PanelKind::Bookmark | PanelKind::TimeMachine => {
+            PanelKind::Downloads | PanelKind::Shield | PanelKind::Bookmark | PanelKind::TimeMachine | PanelKind::Addons => {
+                self.chrome_dirty = true;
+            }
+            PanelKind::Addon => {
+                self.popup_closed();
                 self.chrome_dirty = true;
             }
             PanelKind::ContextMenu => platform::close_page_menu(),
@@ -549,7 +580,7 @@ impl Browser {
         if !(x.is_finite() && y.is_finite()) {
             return;
         }
-        if matches!(panel, Panel::Bookmark | Panel::PasswordAutofill | Panel::TimeMachine) && self.is_private() {
+        if matches!(panel, Panel::Bookmark | Panel::PasswordAutofill | Panel::TimeMachine | Panel::Addons) && self.is_private() {
             return;
         }
         let kind = match panel {
@@ -560,13 +591,14 @@ impl Browser {
             Panel::HoverCard => PanelKind::HoverCard,
             Panel::PasswordAutofill => PanelKind::PasswordAutofill,
             Panel::TimeMachine => PanelKind::TimeMachine,
+            Panel::Addons => PanelKind::Addons,
         };
         // A second click on the same button closes it.
         if self.overlay.panel == Some(kind) && self.views.overlay_visible() {
             self.hide_overlay();
             return;
         }
-        if self.overlay.closed.is_some_and(|(k, at)| k == kind && at.elapsed() < REOPEN_GUARD) {
+        if self.overlay.just_closed(kind) {
             return;
         }
         if kind == PanelKind::PasswordAutofill {
@@ -632,6 +664,9 @@ impl Browser {
         }
         if kind == PanelKind::TimeMachine {
             return self.panel_state();
+        }
+        if kind == PanelKind::Addons {
+            return Some(self.addons_panel());
         }
         let appearance = self.appearance_payload();
         if kind == PanelKind::Downloads {
@@ -716,7 +751,9 @@ impl Browser {
             | PanelKind::CloseQuestion
             | PanelKind::TimeMachine
             | PanelKind::Workspaces
-            | PanelKind::WebApps => return None,
+            | PanelKind::WebApps
+            | PanelKind::Addons
+            | PanelKind::Addon => return None,
         })
     }
 

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Translate</title>
+  <link rel="stylesheet" href="popup.css">
+  <script type="module" src="popup.ts"></script>
+</head>
+<body>
+  <div class="title"><img src="icon.png" alt="">Translate</div>
+  <div class="languages">
+    <select id="from" aria-label="From"></select>
+    <button id="swap" type="button" title="Swap the languages" aria-label="Swap the languages">⇄</button>
+    <select id="to" aria-label="To"></select>
+  </div>
+  <textarea id="text" rows="3" maxlength="5000" dir="auto" placeholder="Text to translate" aria-label="Text to translate"></textarea>
+  <div id="result" class="result" dir="auto" role="status" hidden></div>
+  <div class="actions">
+    <button id="page" class="btn main" type="button">Translate this page</button>
+    <button id="original" class="btn" type="button" hidden>Show original</button>
+  </div>
+  <p id="note" class="note" role="status" hidden></p>
+  <label class="setting"><input id="bubble" type="checkbox"> Show a button next to selected text</label>
+</body>
+</html>
