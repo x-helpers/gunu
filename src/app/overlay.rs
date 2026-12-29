@@ -411,12 +411,16 @@ impl Browser {
     /// A mouse button went down somewhere. The menu closes unless it was on the menu: it can't rely on
     /// losing the keyboard, which it doesn't always have.
     pub fn on_press_anywhere(&mut self) {
+        #[cfg(target_os = "windows")]
+        platform::trace(&format!("press menu={} on={}", self.waits_for_press(), self.views.pointer_on_overlay()));
         if self.waits_for_press() && !self.views.pointer_on_overlay() {
             self.hide_overlay();
         }
     }
 
     pub(super) fn close_overlay_from_ipc(&mut self, focus: bool) {
+        #[cfg(target_os = "windows")]
+        platform::trace(&format!("close asked {focus} {}", self.overlay.should_ignore_close(focus, Instant::now())));
         if self.overlay.should_ignore_close(focus, Instant::now()) {
             return;
         }

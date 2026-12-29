@@ -304,6 +304,14 @@ impl Drop for Handling {
     }
 }
 
+pub fn trace(text: &str) {
+    use std::io::Write;
+    let file = std::env::temp_dir().join("gunu-trace.txt");
+    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(file) {
+        let _ = writeln!(f, "{:?} {text}", std::time::UNIX_EPOCH.elapsed().unwrap_or_default().as_millis());
+    }
+}
+
 /// While `on`, the event loop is told of each press of a mouse button wherever it lands
 /// (`DeviceEvent::Button`), also in a page: its clicks go to the process of the engine and never reach
 /// our windows. Only for a short time: each move of the mouse wakes the loop too.
@@ -318,7 +326,9 @@ pub fn watch_presses(on: bool) {
         hwndTarget: HWND(EVENT_WINDOW.get().0 as _),
     };
     // SAFETY: one structure with its size, and a window that lives as long as the event loop.
-    if let Err(e) = unsafe { RegisterRawInputDevices(&[mouse], size_of::<RAWINPUTDEVICE>() as u32) } {
+    let done = unsafe { RegisterRawInputDevices(&[mouse], size_of::<RAWINPUTDEVICE>() as u32) };
+    trace(&format!("watch {on} {:?} {done:?}", EVENT_WINDOW.get()));
+    if let Err(e) = done {
         tracing::warn!("a click in the page can't close the menu: {e}");
     }
 }
@@ -338,6 +348,9 @@ pub fn keep_event_window() {
     unsafe extern "system" fn guarded(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
         if msg == WM_CLOSE {
             return LRESULT(0);
+        }
+        if msg == 0x00FF {
+            trace("WM_INPUT");
         }
         if msg == timer_message() && AT_WORK.get().0 {
             AT_WORK.set((true, true));

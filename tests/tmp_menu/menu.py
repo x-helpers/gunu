@@ -37,7 +37,8 @@ def menu():
         return True
     u.EnumChildWindows(win,CB(f),0); return out[0] if out else None
 def at(x,y): u.SetCursorPos(int(x),int(y)); time.sleep(.15)
-def left(): u.mouse_event(2,0,0,0,0); time.sleep(.05); u.mouse_event(4,0,0,0,0)
+def left():
+    print("  left",round(time.time()*1000),flush=True); u.mouse_event(2,0,0,0,0); time.sleep(.05); u.mouse_event(4,0,0,0,0)
 def right(): u.mouse_event(8,0,0,0,0); time.sleep(.05); u.mouse_event(16,0,0,0,0)
 def key(k): u.keybd_event(k,0,0,0); u.keybd_event(k,0,2,0)
 def until(want,limit=3):
@@ -59,7 +60,7 @@ def children():
         c=ctypes.create_unicode_buffer(99); u.GetClassNameW(h,c,99); print("  child",c.value,rect(h),bool(u.IsWindowVisible(h)))
         return True
     u.EnumChildWindows(win,CB(f),0)
-at(X+500,Y+400); right(); time.sleep(2); shot("menu"); children(); key(0x1B); time.sleep(1)
+at(X+500,Y+400); right(); time.sleep(2); children(); key(0x1B); time.sleep(1)
 def say(name,ok,more=""):
     global bad; bad+=not ok; print("OK  " if ok else "FAIL",name,more,flush=True)
 def open_at(x,y):
@@ -87,4 +88,8 @@ for dy in range(20,300,32):
 say("an item of the menu still works (reload)",ran,str(hits[n:]))
 say("still running",top() is not None)
 subprocess.run(["taskkill","/F","/T","/IM","gunu.exe"],capture_output=True)
+t=os.path.join(tempfile.gettempdir(),"gunu-trace.txt")
+if os.path.exists(t):
+    last=None
+    for l in open(t).read().splitlines()[:400]: print("T",l)
 sys.exit(1 if bad else 0)
