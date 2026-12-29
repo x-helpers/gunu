@@ -26,7 +26,7 @@ fn actions_are_pinned_by_commit() {
 
 #[test]
 fn files_for_people_are_built_without_a_cache() {
-    for (file, text) in workflows().iter().filter(|(file, _)| ["release.yml", "store.yml"].contains(&&**file)) {
+    for (file, text) in workflows().iter().filter(|(file, _)| ["build.yml", "release.yml", "store.yml"].contains(&&**file)) {
         assert!(!text.contains("rust-cache") && !text.contains("actions/cache"), "{file}");
         assert!(text.contains("cargo build --locked --release") && !text.contains("cargo build --release"), "{file}");
     }

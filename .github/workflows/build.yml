@@ -1,0 +1,143 @@
+name: Build
+
+# Files to try, from a branch: nothing here is published. A release is made by release.yml, from a tag.
+on:
+  push:
+    branches: [main, "feat/**", "claude/**"]
+    paths-ignore: ["**/*.md", "website/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# No cache, as in release.yml: these files are for people.
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  windows:
+    name: Windows (installer and portable)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Resolve the version
+        id: version
+        shell: bash
+        run: bash packaging/release_version.sh >> "${GITHUB_OUTPUT}"
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Build release binary
+        run: cargo build --locked --release --target x86_64-pc-windows-msvc
+
+      # GitHub puts every download in a ZIP of its own: the folder goes up, not a ZIP in a ZIP.
+      - name: Portable
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          pwsh -NoProfile -File packaging/windows/make_portable.ps1 `
+            -Binary target/x86_64-pc-windows-msvc/release/gunwale.exe `
+            -OutDir dist -Version "$env:VERSION" -Arch x64
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Expand-Archive -Path dist/*-portable.zip -DestinationPath portable
+
+      - name: Installer
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $makensis = "C:\Program Files (x86)\NSIS\makensis.exe"
+          if (-not (Test-Path -LiteralPath $makensis)) {
+            choco install nsis --version=3.13.0 -y --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          New-Item -ItemType Directory -Force -Path setup | Out-Null
+          $binary = (Resolve-Path target/x86_64-pc-windows-msvc/release/gunwale.exe).Path
+          $file = Join-Path (Resolve-Path setup).Path "gunwale-v$($env:VERSION)-windows-x64-setup.exe"
+          & $makensis "/DVERSION=$($env:VERSION)" "/DBINARY=$binary" "/DOUTFILE=$file" packaging/windows/installer.nsi
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload the installer
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: windows-x64-setup
+          path: setup/*.exe
+          if-no-files-found: error
+
+      - name: Upload the portable version
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: windows-x64-portable
+          path: portable/*
+          if-no-files-found: error
+
+  linux:
+    name: Linux (AppImage and unpacked)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Resolve the version
+        id: version
+        run: bash packaging/release_version.sh >> "${GITHUB_OUTPUT}"
+
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev pkg-config file
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          targets: x86_64-unknown-linux-gnu
+
+      - name: Build release binary
+        run: cargo build --locked --release --target x86_64-unknown-linux-gnu
+
+      - name: Portable (AppImage)
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          bash packaging/linux/build_appimage.sh \
+            --binary target/x86_64-unknown-linux-gnu/release/gunwale \
+            --version "${VERSION}" --arch x86_64 --out-dir appimage
+
+      # A tar inside the ZIP of GitHub: a ZIP would lose the right to run the program.
+      - name: Unpacked folder
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          folder="gunwale-v${VERSION}-linux-x86_64"
+          mkdir -p "stage/${folder}" unpacked
+          install -m 0755 target/x86_64-unknown-linux-gnu/release/gunwale "stage/${folder}/gunwale"
+          install -m 0644 LICENSE THIRD-PARTY-NOTICES.md README.md packaging/linux/gunwale.desktop "stage/${folder}/"
+          install -m 0644 assets/icons/gunwale-256.png "stage/${folder}/gunwale.png"
+          tar -C stage -czf "unpacked/${folder}.tar.gz" "${folder}"
+
+      - name: Upload the AppImage
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: linux-x86_64-appimage
+          path: appimage/*
+          if-no-files-found: error
+
+      - name: Upload the unpacked version
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: linux-x86_64-unpacked
+          path: unpacked/*
+          if-no-files-found: error

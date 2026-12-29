@@ -494,7 +494,7 @@ Private windows use a temporary folder and never touch the files above. It is de
 ```text
 assets/icons/          Pure-vector ship mark, Quick Link SVGs, and OS app icons (embedded via build.rs)
 packaging/             Windows NSIS (/REMOVE_DATA=1|0) & portable zip, Linux .desktop/.deb/AppImage, macOS .app/.dmg
-.github/workflows/     ci.yml (check/clippy/test/locale parity on Windows and Linux), macos.yml (the same checks on macOS, and a test that opens the packaged app), release.yml, store.yml (Microsoft Store package) and audit.yml (known vulnerabilities)
+.github/workflows/     ci.yml (check/clippy/test/locale parity on Windows and Linux), macos.yml (the same checks on macOS, and a test that opens the packaged app), build.yml (files of a branch to try: Windows installer and portable, Linux AppImage and unpacked), release.yml, store.yml (Microsoft Store package) and audit.yml (known vulnerabilities)
 src/
   main.rs              Entry point, orphan cleanup, multi-window tao event loop
   branding.rs          Single source of truth for product name, scheme, codename, and repo URLs
