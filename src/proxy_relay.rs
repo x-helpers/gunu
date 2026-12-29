@@ -440,7 +440,12 @@ mod tests {
     /// A website that says how it was asked, once for each connection.
     fn site() -> u16 {
         serve_with(|mut client| {
-            let (head, body) = read_head(&mut client).unwrap();
+            let (head, mut body) = read_head(&mut client).unwrap();
+            // The body can come after the head, in a packet of its own.
+            let length = head.lines().find_map(|line| line.strip_prefix("Content-Length: ")).map_or(0, |n| n.trim().parse().unwrap());
+            let had = body.len();
+            body.resize(length.max(had), 0);
+            client.read_exact(&mut body[had..]).unwrap();
             let text = format!("{head}\n{}", String::from_utf8_lossy(&body));
             let _ = write!(client, "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{text}", text.len());
         })
