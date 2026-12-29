@@ -1,0 +1,25 @@
+name: Menu check (temporary)
+on:
+  push:
+    branches: ["claude/project-thread-fj1o27"]
+permissions:
+  contents: read
+jobs:
+  menu:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        code: [before, after]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1
+      - if: matrix.code == 'before'
+        shell: bash
+        run: git checkout 70ec30e -- src Cargo.toml Cargo.lock
+      - run: cargo build --locked
+      - run: python tests/tmp_menu/menu.py target/debug/gunu.exe
+        timeout-minutes: 5
