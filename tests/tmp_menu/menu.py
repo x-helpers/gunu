@@ -11,6 +11,15 @@ srv=http.server.ThreadingHTTPServer(("127.0.0.1",0),H); threading.Thread(target=
 url=f"http://127.0.0.1:{srv.server_port}/page"
 prof=tempfile.mkdtemp(); os.makedirs(prof+"/config"); json.dump({"onboardingCompleted":True},open(prof+"/config/config.json","w"))
 p=subprocess.Popen([sys.argv[1],url],env={**os.environ,"MB_PROFILE_DIR":prof,"RUST_LOG":"info"})
+k=ctypes.WinDLL("kernel32"); k.OpenProcess.restype=w.HANDLE
+def ours(pid):  # the program starts itself again without administrator rights
+    h=k.OpenProcess(0x1000,False,pid)
+    if not h: return False
+    b=ctypes.create_unicode_buffer(500); n=w.DWORD(500); k.QueryFullProcessImageNameW(w.HANDLE(h),0,b,ctypes.byref(n)); k.CloseHandle(w.HANDLE(h))
+    return b.value.lower().endswith("gunu.exe")
+def shot(name):
+    subprocess.run(["powershell","-NoProfile","-Command","Add-Type -AssemblyName System.Windows.Forms,System.Drawing;$b=[System.Windows.Forms.SystemInformation]::VirtualScreen;$i=New-Object System.Drawing.Bitmap $b.Width,$b.Height;[System.Drawing.Graphics]::FromImage($i).CopyFromScreen($b.Location,[System.Drawing.Point]::Empty,$b.Size);$i.Save('shots/"+name+".png')"])
+os.makedirs("shots",exist_ok=True)
 CB=ctypes.WINFUNCTYPE(w.BOOL,w.HWND,w.LPARAM)
 def rect(h):
     r=w.RECT(); u.GetWindowRect(h,ctypes.byref(r)); return r.left,r.top,r.right-r.left,r.bottom-r.top
@@ -18,7 +27,7 @@ def top():
     out=[]
     def f(h,_):
         pid=w.DWORD(); u.GetWindowThreadProcessId(h,ctypes.byref(pid))
-        if pid.value==p.pid and u.IsWindowVisible(h) and rect(h)[2]>500: out.append(h)
+        if u.IsWindowVisible(h) and rect(h)[2]>500 and ours(pid.value): out.append(h)
         return True
     u.EnumWindows(CB(f),0); return out[0] if out else None
 def menu():
@@ -44,6 +53,13 @@ for _ in range(200):
 time.sleep(5); u.SetForegroundWindow(win)
 print("window",rect(win),"hits",hits,flush=True)
 X,Y,W_,H_=rect(win); bad=0
+shot("start")
+def children():
+    def f(h,_):
+        c=ctypes.create_unicode_buffer(99); u.GetClassNameW(h,c,99); print("  child",c.value,rect(h),bool(u.IsWindowVisible(h)))
+        return True
+    u.EnumChildWindows(win,CB(f),0)
+at(X+500,Y+400); right(); time.sleep(2); shot("menu"); children(); key(0x1B); time.sleep(1)
 def say(name,ok,more=""):
     global bad; bad+=not ok; print("OK  " if ok else "FAIL",name,more,flush=True)
 def open_at(x,y):
@@ -69,6 +85,6 @@ for dy in range(20,300,32):
     if not m or dy>m[3]: break
     time.sleep(.5); at(m[0]+100,m[1]+dy); left(); time.sleep(1); ran=len(hits)>n; reset()
 say("an item of the menu still works (reload)",ran,str(hits[n:]))
-say("still running",p.poll() is None)
-subprocess.run(["taskkill","/F","/T","/PID",str(p.pid)],capture_output=True)
+say("still running",top() is not None)
+subprocess.run(["taskkill","/F","/T","/IM","gunu.exe"],capture_output=True)
 sys.exit(1 if bad else 0)
