@@ -9,7 +9,7 @@ class H(http.server.BaseHTTPRequestHandler):
     def log_message(s,*a): pass
 srv=http.server.ThreadingHTTPServer(("127.0.0.1",0),H); threading.Thread(target=srv.serve_forever,daemon=True).start()
 url=f"http://127.0.0.1:{srv.server_port}/page"
-prof=tempfile.mkdtemp(); os.makedirs(prof+"/config"); json.dump({"onboardingCompleted":True},open(prof+"/config/config.json","w"))
+prof=tempfile.mkdtemp(); os.makedirs(prof+"/config"); json.dump({"onboardingCompleted":True,"updates":{"autoCheck":False,"autoInstall":False}},open(prof+"/config/config.json","w"))
 p=subprocess.Popen([sys.argv[1],url],env={**os.environ,"MB_PROFILE_DIR":prof,"RUST_LOG":"info"})
 k=ctypes.WinDLL("kernel32"); k.OpenProcess.restype=w.HANDLE
 def ours(pid):  # the program starts itself again without administrator rights
