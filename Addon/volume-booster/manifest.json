@@ -1,0 +1,18 @@
+{
+  "xgn": 1,
+  "id": "volume-booster",
+  "name": "Volume Booster",
+  "version": "1.0.0",
+  "description": "Makes the sound of a page up to six times louder, or softer.",
+  "icon": "icon.png",
+  "content": [
+    {
+      "matches": ["*"],
+      "js": ["page.ts"]
+    }
+  ],
+  "popup": {
+    "page": "popup.html",
+    "width": 330
+  }
+}

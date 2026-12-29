@@ -1,0 +1,15 @@
+{
+  "xgn": 1,
+  "id": "pin-images",
+  "name": "Pin Images",
+  "version": "1.0.0",
+  "description": "A button on pictures that saves them to your Pinterest. Nothing goes there before you click it.",
+  "icon": "icon.png",
+  "content": [
+    {
+      "matches": ["*"],
+      "exclude": ["*.pinterest.com"],
+      "js": ["page.ts"]
+    }
+  ]
+}

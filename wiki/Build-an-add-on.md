@@ -181,12 +181,14 @@ Ask only for what you use: the person sees all of it before the add-on is instal
 
 ## Examples
 
-Both are in the folder [`Addon`](https://github.com/x-helpers/gunu/tree/@@REF@@/Addon), ready to copy and change. Each [release](https://github.com/x-helpers/gunu/releases) from `1.0.0-beta.10` on has them as `.xgn` files too.
+The folder [`Addon`](https://github.com/x-helpers/gunu/tree/@@REF@@/Addon) has 22 add-ons, ready to copy and change. Each [release](https://github.com/x-helpers/gunu/releases) has them packed, in the file that ends with `addons.zip`. Good ones to start from:
 
 | Add-on | What to learn from it |
 | --- | --- |
 | [Translate](https://github.com/x-helpers/gunu/tree/@@REF@@/Addon/translate) | A script in every website, a button next to selected text, `xgn.fetch`, messages between the panel and the page |
 | [Proxy Switch](https://github.com/x-helpers/gunu/tree/@@REF@@/Addon/proxy-switch) | A page of options, `xgn.proxy`, files that `import` each other, the badge |
+| [Quick Notes](https://github.com/x-helpers/gunu/tree/@@REF@@/Addon/quick-notes) | The smallest useful panel: `xgn.storage` and nothing in websites |
+| [Lights Off](https://github.com/x-helpers/gunu/tree/@@REF@@/Addon/lights-off) | Something of your own over a page, safe from the styles of the site |
 
 ## Share it
 

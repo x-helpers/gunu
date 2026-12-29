@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Dictionary</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="popup.ts"></script>
+</head>
+<body>
+  <h1>Dictionary</h1>
+  <form id="form" class="row"><input id="word" class="grow" type="search" maxlength="60" placeholder="English word" aria-label="English word">
+    <button class="btn main" type="submit">Look up</button></form>
+  <p id="state" class="soft" role="status"></p>
+  <div id="entry" style="max-height: 400px; overflow: auto"></div>
+  <p class="soft">From <a id="source" href="https://dictionaryapi.dev">dictionaryapi.dev</a> and Wiktionary</p>
+</body>
+</html>

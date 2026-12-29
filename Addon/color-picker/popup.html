@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Color Picker</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="colors.css">
+  <script type="module" src="popup.ts"></script>
+</head>
+<body>
+  <h1>Color Picker</h1>
+  <button id="pick" class="btn main" type="button">Pick from the page</button>
+  <p id="state" class="soft" role="status" style="margin-top: 8px"></p>
+  <div id="history" hidden><strong>Yours</strong><div class="colors"></div></div>
+  <div id="page" hidden><strong>In this page</strong><div class="colors"></div></div>
+</body>
+</html>

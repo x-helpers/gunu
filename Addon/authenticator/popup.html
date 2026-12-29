@@ -1,0 +1,24 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Authenticator</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="popup.ts"></script>
+</head>
+<body>
+  <h1>Authenticator</h1>
+  <ul id="accounts" class="list"></ul>
+  <p id="empty" class="soft" hidden>No account yet. When a site offers a QR code for an app, choose “can’t scan it” there and paste the key here.</p>
+  <button id="add" class="btn" type="button">Add an account</button>
+  <form id="form" hidden>
+    <p><input id="name" type="text" maxlength="80" placeholder="Name, for example GitHub" aria-label="Name"></p>
+    <p><input id="key" type="text" autocomplete="off" spellcheck="false" placeholder="Key, or otpauth:// address" aria-label="Key"></p>
+    <p id="problem" class="soft" role="alert">The keys stay in your profile on this computer, without a password of their own.</p>
+    <div class="row">
+      <button class="btn main" type="submit">Add</button>
+      <button id="cancel" class="btn" type="button">Cancel</button>
+    </div>
+  </form>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "xgn": 1,
+  "id": "youtube-dislikes",
+  "name": "YouTube Dislikes",
+  "version": "1.0.0",
+  "description": "Shows how many people did not like a video. The numbers are estimates from returnyoutubedislike.com.",
+  "icon": "icon.png",
+  "hosts": ["returnyoutubedislikeapi.com"],
+  "content": [
+    {
+      "matches": ["*.youtube.com"],
+      "js": ["page.ts"]
+    }
+  ]
+}

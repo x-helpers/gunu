@@ -1,0 +1,18 @@
+{
+  "xgn": 1,
+  "id": "site-tech",
+  "name": "Site Technology",
+  "version": "1.0.0",
+  "description": "Tells what a website is built with: its system, shop, scripts, fonts and counters.",
+  "icon": "icon.png",
+  "content": [
+    {
+      "matches": ["*"],
+      "js": ["page.ts"]
+    }
+  ],
+  "popup": {
+    "page": "popup.html",
+    "width": 300
+  }
+}

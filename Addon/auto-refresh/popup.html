@@ -1,0 +1,19 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Auto Refresh</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="popup.ts"></script>
+</head>
+<body>
+  <h1>Auto Refresh</h1>
+  <form id="form">
+    <div class="row"><label for="number">Every</label><input id="number" type="number" min="1" max="999" value="30" style="width: 72px">
+      <select id="unit" class="grow" aria-label="Unit"><option value="1">seconds</option><option value="60">minutes</option><option value="3600">hours</option></select></div>
+    <div class="row"><button id="start" class="btn main" type="submit">Start</button><button id="stop" class="btn" type="button" hidden>Stop</button></div>
+  </form>
+  <p id="state" class="soft" role="status" style="margin-top: 12px"></p>
+  <div id="others" hidden><strong>Pages that refresh</strong><ul id="list" class="list"></ul></div>
+</body>
+</html>

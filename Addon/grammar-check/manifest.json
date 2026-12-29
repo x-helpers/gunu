@@ -1,0 +1,19 @@
+{
+  "xgn": 1,
+  "id": "grammar-check",
+  "name": "Grammar Check",
+  "version": "1.0.0",
+  "description": "Finds mistakes in what you write, in some 30 languages. The text goes to LanguageTool when you press Check, and never before.",
+  "icon": "icon.png",
+  "hosts": ["api.languagetool.org"],
+  "content": [
+    {
+      "matches": ["*"],
+      "js": ["page.ts"]
+    }
+  ],
+  "popup": {
+    "page": "popup.html",
+    "width": 380
+  }
+}

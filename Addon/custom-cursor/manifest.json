@@ -1,0 +1,19 @@
+{
+  "xgn": 1,
+  "id": "custom-cursor",
+  "name": "Custom Cursor",
+  "version": "1.0.0",
+  "description": "Another pointer for websites: eight shapes, in your colour and size.",
+  "icon": "icon.png",
+  "permissions": ["storage"],
+  "content": [
+    {
+      "matches": ["*"],
+      "js": ["page.ts"]
+    }
+  ],
+  "popup": {
+    "page": "popup.html",
+    "width": 300
+  }
+}

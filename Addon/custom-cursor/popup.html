@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Custom Cursor</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="popup.ts"></script>
+</head>
+<body>
+  <h1>Custom Cursor</h1>
+  <div id="shapes" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px"></div>
+  <div class="row"><label class="grow">Size <input id="size" type="range" min="24" max="96" step="8"></label>
+    <label>Colour <input id="color" type="color" style="display: block; width: 48px"></label></div>
+  <button id="usual" class="btn" type="button">Use the usual one</button>
+  <p id="state" class="soft" role="status" style="margin-top: 12px"></p>
+</body>
+</html>

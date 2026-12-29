@@ -1,0 +1,28 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Quick Notes</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="popup.ts"></script>
+</head>
+<body>
+  <h1>Quick Notes</h1>
+  <div class="row">
+    <input id="search" class="grow" type="search" placeholder="Search" aria-label="Search">
+    <button id="new" class="btn main" type="button">New</button>
+    <button id="page" class="btn" type="button">Add this page</button>
+  </div>
+  <div id="editor" hidden>
+    <textarea id="text" rows="8" dir="auto" aria-label="Note"></textarea>
+    <div class="row" style="margin-top: 8px">
+      <button id="done" class="btn" type="button">Done</button>
+      <button id="open" class="btn" type="button" hidden>Open the page</button>
+      <span class="grow"></span>
+      <button id="remove" class="plain" type="button">Delete</button>
+    </div>
+  </div>
+  <ul id="list" class="list" style="max-height: 360px; overflow: auto"></ul>
+  <p id="state" class="soft" role="status"></p>
+</body>
+</html>

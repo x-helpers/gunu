@@ -1,7 +1,7 @@
 # Add-ons
 
 An add-on is a file with the ending `.xgn`: a ZIP file with another name. It has a `manifest.json`, scripts in
-JavaScript or TypeScript, pages in HTML, and an icon. `Addon/` has two complete ones to read:
+JavaScript or TypeScript, pages in HTML, and an icon. [`Addon/`](../Addon) has 22 complete ones. Two to read first:
 `proxy-switch` and `translate`.
 
 These are add-ons of this browser. Extensions of Chrome or Firefox use other commands and don't run here.

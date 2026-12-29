@@ -70,8 +70,9 @@ def text(version, previous, log):
         f"| Windows, installer | `gunu-v{version}-windows-x64-setup.exe` |",
         f"| Windows, portable | `gunu-v{version}-windows-x64-portable.zip` |",
         f"| Linux, portable | `gunu-v{version}-linux-x86_64.AppImage` |",
-        f"| Linux, unpacked | `gunu-v{version}-linux-x86_64.tar.gz` |", "",
-        "Two add-ons to try, or to learn from: `translate-*.xgn` and `proxy-switch-*.xgn`. The other files are for copies of gunu that update themselves. `SHA256SUMS.txt` has the checksum of each file.",
+        f"| Linux, unpacked | `gunu-v{version}-linux-x86_64.tar.gz` |",
+        f"| Add-ons, to install from the puzzle button | `gunu-v{version}-addons.zip` |", "",
+        "The other files are for copies of gunu that update themselves. `SHA256SUMS.txt` has the checksum of each file.",
     ]
     if previous:
         lines += ["", f"Every commit: {REPOSITORY}/compare/{previous}...v{version}"]

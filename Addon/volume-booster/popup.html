@@ -1,0 +1,21 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Volume Booster</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="popup.ts"></script>
+</head>
+<body>
+  <h1>Volume Booster</h1>
+  <p class="big"><output id="level">100 %</output></p>
+  <input id="slider" type="range" min="0" max="600" step="10" value="100" aria-label="Volume">
+  <div class="row">
+    <button class="btn" type="button" data-level="100">100 %</button>
+    <button class="btn" type="button" data-level="200">200 %</button>
+    <button class="btn" type="button" data-level="400">400 %</button>
+    <button class="btn" type="button" data-level="0">Mute</button>
+  </div>
+  <p id="state" class="soft" role="status">Loud sound can hurt your ears. Go up slowly.</p>
+</body>
+</html>

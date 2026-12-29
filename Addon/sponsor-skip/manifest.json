@@ -1,0 +1,20 @@
+{
+  "xgn": 1,
+  "id": "sponsor-skip",
+  "name": "Sponsor Skip",
+  "version": "1.0.0",
+  "description": "Skips the paid parts inside YouTube videos, with what the people of SponsorBlock marked.",
+  "icon": "icon.png",
+  "permissions": ["storage"],
+  "hosts": ["sponsor.ajay.app"],
+  "content": [
+    {
+      "matches": ["*.youtube.com"],
+      "js": ["page.ts"]
+    }
+  ],
+  "popup": {
+    "page": "popup.html",
+    "width": 300
+  }
+}

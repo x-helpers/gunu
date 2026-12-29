@@ -1,0 +1,19 @@
+{
+  "xgn": 1,
+  "id": "dictionary",
+  "name": "Dictionary",
+  "version": "1.0.0",
+  "description": "Looks up English words: what they mean, how they are said, and examples. Select a word and open it.",
+  "icon": "icon.png",
+  "hosts": ["api.dictionaryapi.dev"],
+  "content": [
+    {
+      "matches": ["*"],
+      "js": ["page.ts"]
+    }
+  ],
+  "popup": {
+    "page": "popup.html",
+    "width": 360
+  }
+}

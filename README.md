@@ -380,7 +380,7 @@ Up to `1.0-b7.1` that came in every private window and with the *Strict* privacy
 The ad blocker takes them out since `1.0-b8` (tried on Windows), whatever the size of its lists, while *Ads* is on in `Settings → Privacy & security`. YouTube changes how it sends them now and then. New lists don't help with that, a new version of gunu does: if you have the newest one and the ads stay, [tell us](https://github.com/x-helpers/gunu/issues) the address of the video.
 
 **Can I install extensions, such as an ad blocker?**
-Extensions of Chrome or Edge, no: on the websites of the Chrome Web Store and of Edge Add-ons, the button that installs one does nothing here. gunu has add-ons of its own, in `.xgn` files that install without a connection from the puzzle button in the toolbar. Two are in [`Addon/`](Addon): one changes between proxy servers, the other translates pages and selected text. How to make one: [the wiki](https://github.com/x-helpers/gunu/wiki) and [the reference](docs/addons.md). The ad blocker is built in, and `Settings → Site scripts & styles` runs small scripts and styles of your own.
+Extensions of Chrome or Edge, no: on the websites of the Chrome Web Store and of Edge Add-ons, the button that installs one does nothing here. gunu has add-ons of its own, in `.xgn` files that install without a connection from the puzzle button in the toolbar. [22 of them](Addon) come with each release: a translator, dark pages, a grammar check, video speed, notes, a proxy switch and more. How to make one: [the wiki](https://github.com/x-helpers/gunu/wiki) and [the reference](docs/addons.md). The ad blocker is built in, and `Settings → Site scripts & styles` runs small scripts and styles of your own.
 
 **A download asks *Keep* or *Discard*.**
 That happens only with *Warn about dangerous sites and downloads* on: Microsoft SmartScreen doesn't know the file. Keep it if you trust where it comes from.
@@ -475,7 +475,7 @@ Private windows use a temporary folder and never touch the files above. It is de
 ## Project layout
 
 ```text
-Addon/                 Two complete add-ons to learn from, and pack.py, which makes .xgn files
+Addon/                 22 add-ons (see its README), and pack.py, which makes .xgn files
 wiki/                  The pages of the wiki on GitHub (published by wiki.yml)
 assets/icons/          Pure-vector ship mark, Quick Link SVGs, and OS app icons (embedded via build.rs)
 packaging/             Windows NSIS (/REMOVE_DATA=1|0) & portable zip, Linux .desktop/.deb/AppImage, macOS .app/.dmg

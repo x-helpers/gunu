@@ -1,0 +1,18 @@
+{
+  "xgn": 1,
+  "id": "font-finder",
+  "name": "Font Finder",
+  "version": "1.0.0",
+  "description": "Shows the font, size and colour of any text that you point at.",
+  "icon": "icon.png",
+  "content": [
+    {
+      "matches": ["*"],
+      "js": ["page.ts"]
+    }
+  ],
+  "popup": {
+    "page": "popup.html",
+    "width": 280
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "xgn": 1,
+  "id": "lights-off",
+  "name": "Lights Off",
+  "version": "1.0.0",
+  "description": "Darkens everything around the video, so that nothing else takes your eye.",
+  "icon": "icon.png",
+  "permissions": ["storage"],
+  "content": [
+    {
+      "matches": ["*"],
+      "js": ["page.ts"]
+    }
+  ],
+  "popup": {
+    "page": "popup.html",
+    "width": 280
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "xgn": 1,
+  "id": "quick-notes",
+  "name": "Quick Notes",
+  "version": "1.0.0",
+  "description": "Notes in the toolbar, with the address of the page if you like. They stay on this computer.",
+  "icon": "icon.png",
+  "permissions": ["storage", "tabs"],
+  "popup": {
+    "page": "popup.html",
+    "width": 360
+  }
+}

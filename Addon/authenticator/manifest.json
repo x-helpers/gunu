@@ -1,0 +1,13 @@
+{
+  "xgn": 1,
+  "id": "authenticator",
+  "name": "Authenticator",
+  "version": "1.0.0",
+  "description": "The codes for signing in with two steps. They are made on this computer, without a connection.",
+  "icon": "icon.png",
+  "permissions": ["storage"],
+  "popup": {
+    "page": "popup.html",
+    "width": 320
+  }
+}

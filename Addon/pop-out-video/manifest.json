@@ -1,0 +1,18 @@
+{
+  "xgn": 1,
+  "id": "pop-out-video",
+  "name": "Pop-out Video",
+  "version": "1.0.0",
+  "description": "Puts a video into a small window that stays on top of everything. Also with Alt+P.",
+  "icon": "icon.png",
+  "content": [
+    {
+      "matches": ["*"],
+      "js": ["page.ts"]
+    }
+  ],
+  "popup": {
+    "page": "popup.html",
+    "width": 280
+  }
+}

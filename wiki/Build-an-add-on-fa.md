@@ -183,10 +183,12 @@ python Addon/pack.py path/to/reading-time
 
 ## نمونه‌ها
 
-هر دو در پوشهٔ <a href="https://github.com/x-helpers/gunu/tree/@@REF@@/Addon">Addon</a> هستند و می‌توانید آن‌ها را کپی کنید و تغییر دهید. فایل <code>.xgn</code> آن‌ها از نسخهٔ <code>1.0.0-beta.10</code> به بعد در <a href="https://github.com/x-helpers/gunu/releases">صفحهٔ ریلیزها</a> هم هست.
+پوشهٔ <a href="https://github.com/x-helpers/gunu/tree/@@REF@@/Addon">Addon</a> بیست و دو ادآن دارد که می‌توانید آن‌ها را کپی کنید و تغییر دهید. نسخهٔ آماده‌شان در هر <a href="https://github.com/x-helpers/gunu/releases">ریلیز</a> در فایلی است که نامش به <code>addons.zip</code> ختم می‌شود. برای شروع این‌ها خوب هستند:
 
 - <a href="https://github.com/x-helpers/gunu/tree/@@REF@@/Addon/translate">Translate</a>: ترجمهٔ صفحه و متن انتخاب‌شده. نمونهٔ خوبی برای کد داخل سایت، <code>xgn.fetch</code> و پیام‌ها است.
 - <a href="https://github.com/x-helpers/gunu/tree/@@REF@@/Addon/proxy-switch">Proxy Switch</a>: عوض کردن پروکسی. نمونهٔ خوبی برای صفحهٔ تنظیمات، <code>xgn.proxy</code> و <code>import</code> است.
+- <a href="https://github.com/x-helpers/gunu/tree/@@REF@@/Addon/quick-notes">Quick Notes</a>: ساده‌ترین پنل مفید، فقط با <code>xgn.storage</code> و بدون کد داخل سایت.
+- <a href="https://github.com/x-helpers/gunu/tree/@@REF@@/Addon/lights-off">Lights Off</a>: نشان می‌دهد چطور چیزی از خودتان روی صفحه بگذارید که استایل سایت خرابش نکند.
 
 ## انتشار ادآن
 

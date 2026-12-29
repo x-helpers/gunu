@@ -1,0 +1,19 @@
+{
+  "xgn": 1,
+  "id": "video-speed",
+  "name": "Video Speed",
+  "version": "1.0.0",
+  "description": "Plays any video slower or faster, from the button or with the keys S, D, R, Z and X.",
+  "icon": "icon.png",
+  "permissions": ["storage"],
+  "content": [
+    {
+      "matches": ["*"],
+      "js": ["page.ts"]
+    }
+  ],
+  "popup": {
+    "page": "popup.html",
+    "width": 340
+  }
+}

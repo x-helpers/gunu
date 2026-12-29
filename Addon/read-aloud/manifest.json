@@ -1,0 +1,19 @@
+{
+  "xgn": 1,
+  "id": "read-aloud",
+  "name": "Read Aloud",
+  "version": "1.0.0",
+  "description": "Reads a page or the selected text to you, with the voices of your system.",
+  "icon": "icon.png",
+  "permissions": ["storage"],
+  "content": [
+    {
+      "matches": ["*"],
+      "js": ["page.ts"]
+    }
+  ],
+  "popup": {
+    "page": "popup.html",
+    "width": 340
+  }
+}

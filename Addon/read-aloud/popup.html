@@ -1,0 +1,17 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Read Aloud</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="popup.ts"></script>
+</head>
+<body>
+  <h1>Read Aloud</h1>
+  <div class="row"><button id="page" class="btn main" type="button">Read the page</button>
+    <button id="selection" class="btn" type="button">Read the selection</button></div>
+  <label>Speed <input id="rate" type="range" min="0.5" max="2.5" step="0.1"></label>
+  <label>Voice <select id="voice"></select></label>
+  <p id="state" class="soft" role="status" style="margin-top: 12px"></p>
+</body>
+</html>

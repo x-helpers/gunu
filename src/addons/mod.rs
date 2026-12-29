@@ -705,12 +705,15 @@ mod tests {
         assert!(is_id(&id_from("ترجمه")) && id_from("ترجمه") != id_from("پروکسی"));
     }
 
-    /// The two in `Addon/` are whole, and every script in them can be read.
+    /// Those in `Addon/` are whole, and every script in them can be read.
     #[test]
     fn the_addons_of_the_repository_install() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("Addon");
-        for name in ["proxy-switch", "translate"] {
-            let files: Vec<(String, Vec<u8>)> = std::fs::read_dir(root.join(name))
+        let folders = std::fs::read_dir(&root).unwrap().map(|entry| entry.unwrap()).filter(|entry| entry.path().is_dir());
+        let names: Vec<String> = folders.map(|entry| entry.file_name().into_string().unwrap()).collect();
+        assert!(names.len() >= 22, "{names:?}");
+        for name in names {
+            let files: Vec<(String, Vec<u8>)> = std::fs::read_dir(root.join(&name))
                 .unwrap()
                 .map(|file| file.unwrap().path())
                 .map(|path| (path.file_name().unwrap().to_str().unwrap().to_string(), std::fs::read(&path).unwrap()))

@@ -1,0 +1,19 @@
+{
+  "xgn": 1,
+  "id": "cite",
+  "name": "Cite This Page",
+  "version": "1.0.0",
+  "description": "Makes a citation of the page: APA, MLA, Chicago, BibTeX or RIS, and keeps a list of sources.",
+  "icon": "icon.png",
+  "permissions": ["storage"],
+  "content": [
+    {
+      "matches": ["*"],
+      "js": ["page.ts"]
+    }
+  ],
+  "popup": {
+    "page": "popup.html",
+    "width": 360
+  }
+}

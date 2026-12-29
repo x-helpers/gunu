@@ -1,0 +1,19 @@
+{
+  "xgn": 1,
+  "id": "color-picker",
+  "name": "Color Picker",
+  "version": "1.0.0",
+  "description": "Takes a colour from any page, shows the colours that the page uses, and keeps the last ones.",
+  "icon": "icon.png",
+  "permissions": ["storage"],
+  "content": [
+    {
+      "matches": ["*"],
+      "js": ["page.ts"]
+    }
+  ],
+  "popup": {
+    "page": "popup.html",
+    "width": 300
+  }
+}
