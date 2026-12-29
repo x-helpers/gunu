@@ -2,7 +2,7 @@
 //! every language. The script is the same on every system.
 #![cfg(target_os = "linux")]
 
-use gunwale::i18n;
+use gunu::i18n;
 use javascriptcore::{Context, ContextExt, ExceptionExt};
 
 /// Runs `code` with `T` (the texts of `lang`) and `row(section, group, label, more…)`, which

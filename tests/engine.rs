@@ -8,15 +8,15 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
-use gunwale::config::Paths;
-use gunwale::loads::LoadSeq;
-use gunwale::page_scripts::{font_sizes, hide_boxes, image_address_at, style};
-use gunwale::platform::{
+use gunu::config::Paths;
+use gunu::loads::LoadSeq;
+use gunu::page_scripts::{font_sizes, hide_boxes, image_address_at, style};
+use gunu::platform::{
     self, DownloadHooks, Engine, EngineOptions, PrivacyRequestPolicy, TabHooks, TabSignal, WebViewHost,
     WindowThemeColors,
 };
 #[cfg(not(windows))]
-use gunwale::platform::WindowEventSignal;
+use gunu::platform::WindowEventSignal;
 use tao::dpi::LogicalSize;
 use tao::event::{Event, StartCause};
 use tao::event_loop::{ControlFlow, EventLoopBuilder};
@@ -208,7 +208,7 @@ fn main() {
     let profile = tempfile::tempdir().expect("a folder for the profile");
     let mut context = WebContext::new(Some(profile.path().to_path_buf()));
     let options = EngineOptions {
-        switches: gunwale::config::Config::default().engine_switches(),
+        switches: gunu::config::Config::default().engine_switches(),
         is_chrome: false,
         is_private: false,
         dark_pages: true,
@@ -531,7 +531,7 @@ fn video_in_full_screen(page_with: impl FnOnce(TabHooks) -> WebView, check: &mut
     check("a page that wants the whole monitor is told", &format!("{:?}", told.borrow()), "[true]");
     // Not before the page knows that it has it.
     wait_for(Duration::from_millis(500), || false);
-    page.evaluate_script(gunwale::page_scripts::LEAVE_FULL_SCREEN).expect("the page runs scripts");
+    page.evaluate_script(gunu::page_scripts::LEAVE_FULL_SCREEN).expect("the page runs scripts");
     wait_for(Duration::from_secs(5), || told.borrow().len() > 1);
     check("and its end too", &format!("{:?}", told.borrow()), "[true, false]");
 }
@@ -590,7 +590,7 @@ fn two_windows(
 /// in the same profile stay as they are.
 #[cfg(windows)]
 fn clearing(engine: &Engine, view: &WebView, check: &mut dyn FnMut(&str, &str, &str) -> i32) {
-    use gunwale::platform::ClearKinds;
+    use gunu::platform::ClearKinds;
     use std::cell::Cell;
     use webview2_com::Microsoft::Web::WebView2::Win32::{
         COREWEBVIEW2_PERMISSION_KIND_CAMERA, COREWEBVIEW2_PERMISSION_STATE_ALLOW, COREWEBVIEW2_PREFERRED_COLOR_SCHEME,
@@ -719,7 +719,7 @@ fn tab_card(view: &WebView, check: &mut dyn FnMut(&str, &str, &str) -> i32) {
         picture = picture.take().or(told.try_recv().ok());
         picture.is_some()
     });
-    let small = picture.flatten().and_then(|file| gunwale::pictures::for_card(&file)).unwrap_or_default();
+    let small = picture.flatten().and_then(|file| gunu::pictures::for_card(&file)).unwrap_or_default();
     let size = if (500..40_000).contains(&small.len()) { "small".to_string() } else { format!("{} bytes", small.len()) };
     check("and the page has a small picture", &size, "small");
 }
@@ -727,8 +727,8 @@ fn tab_card(view: &WebView, check: &mut dyn FnMut(&str, &str, &str) -> i32) {
 /// The Time Machine reads a page and the files that the engine has of it, and leaves out what was
 /// typed. Each engine gives them in a form of its own.
 fn snapshot(view: &WebView, check: &mut dyn FnMut(&str, &str, &str) -> i32) {
-    use gunwale::timemachine::files::PageFiles;
-    use gunwale::timemachine::{CAPTURE, page::Capture};
+    use gunu::timemachine::files::PageFiles;
+    use gunu::timemachine::{CAPTURE, page::Capture};
     // The page may still be loading its files.
     let (tell, told) = std::sync::mpsc::channel();
     view.evaluate_script_with_callback("document.readyState", move |_| tell.send(()).unwrap_or_default()).expect("the page runs scripts");
@@ -919,7 +919,7 @@ fn ads(page_with: impl FnOnce(TabHooks) -> WebView, check: &mut dyn FnMut(&str, 
 /// (SmartScreen off): 1.0-b7.1 asked the site again, and showed "0 B" for two minutes.
 #[cfg(windows)]
 fn programs(page_with: impl FnOnce(TabHooks) -> WebView, check: &mut dyn FnMut(&str, &str, &str) -> i32) {
-    use gunwale::platform::PendingDownload;
+    use gunu::platform::PendingDownload;
     use std::io::{Read, Write};
 
     let program: Vec<u8> = b"MZ".iter().copied().chain((0..300_000u32).map(|n| (n % 251) as u8)).collect();
@@ -1424,7 +1424,7 @@ fn page_menu(window: &Window, view: &WebView, check: &mut dyn FnMut(&str, &str, 
     use std::cell::{Cell, RefCell};
     use std::rc::Rc;
 
-    use gunwale::platform::{TabSignal, WebContextMenuInfo};
+    use gunu::platform::{TabSignal, WebContextMenuInfo};
     use webview2_com::{CallDevToolsProtocolMethodCompletedHandler, ExecuteScriptCompletedHandler};
     use windows::Win32::System::DataExchange::IsClipboardFormatAvailable;
     use windows::Win32::System::Ole::CF_DIB;

@@ -1245,8 +1245,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "gunwale"
-version = "1.0.0-beta.8"
+name = "gunu"
+version = "1.0.0-beta.9"
 dependencies = [
  "adblock",
  "addr",

@@ -117,7 +117,7 @@ fn news(markdown: &str) -> Notes {
                 skipping = NOT_NEWS.iter().any(|word| title.contains(word));
                 skip_level = level;
             }
-            // The title of the page itself ("Gunwale 1.0") does not start the news.
+            // The title of the page itself ("gunu 1.0") does not start the news.
             seen_heading |= level > 1 && !summary.is_empty();
             groups.push(Vec::new());
             paragraph_open = false;
@@ -361,29 +361,18 @@ mod tests {
         assert_eq!(notes.highlights[4].title, "Item 4");
     }
 
-    /// The text of the release being prepared, as `release.yml` publishes it.
+    /// What `packaging/release_notes.py` writes from the commits.
     #[test]
-    fn the_next_release_reads_well_in_the_card() {
-        use crate::branding;
-        let (title, text) = include_str!("../packaging/release-notes.md").split_once('\n').expect("a title and a text");
-        let name = format!("{} {}", branding::APP_NAME, branding::display_version());
-        // Git checks the file out with CRLF on Windows.
-        assert_eq!(title.trim_end(), format!("# {name} — {} ({})", branding::CODENAME, branding::channel_name()));
-        assert!(
-            text.contains(&format!("{}-windows-x64-setup.exe", branding::APP_VERSION)),
-            "the files are of another version"
+    fn the_text_of_a_release_reads_well_in_the_card() {
+        let notes = read(
+            "**gunu 1.0-b10** is a new version of the browser. This is what changed in it.\n\n\
+             ### New\n\n- Add-ons install from a file. (0123456)\n  - They need no connection.\n\n\
+             ### Fixed\n\n- The window opens. (1234567)\n\n\
+             ### Download\n\n| System | File |\n| --- | --- |\n| Windows | `a.exe` |\n\nThe other files update.\n",
         );
-
-        let all = read(text);
-        for (language, _) in i18n::available_languages() {
-            let notes = all.for_language(language);
-            assert!(language == "en" || !std::ptr::eq(notes, &all), "no text in {language}");
-            assert!(notes.summary.starts_with(&name) && notes.summary.ends_with('.'), "{}", notes.summary);
-            assert!((3..=MAX_HIGHLIGHTS).contains(&notes.highlights.len()));
-            for h in &notes.highlights {
-                assert!(!h.title.is_empty() && !h.text.is_empty() && !h.text.ends_with('…'), "{h:?}");
-            }
-            assert_clean(notes);
-        }
+        assert_eq!(notes.summary, "gunu 1.0-b10 is a new version of the browser. This is what changed in it.");
+        let texts: Vec<_> = notes.highlights.iter().map(|h| h.text.as_str()).collect();
+        assert_eq!(texts, ["Add-ons install from a file.", "The window opens."]);
+        assert_clean(&notes);
     }
 }

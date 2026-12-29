@@ -113,6 +113,8 @@ pub fn meta_json(lang: &str) -> Value {
         "channel": branding::channel_name(),
         "license": branding::LICENSE,
         "repository": branding::REPOSITORY_URL,
+        "baseName": branding::BASE_NAME,
+        "baseUrl": branding::BASE_URL,
         "releasesUrl": branding::releases_page_url(),
         "language": lang,
         "languageName": language_name(lang),

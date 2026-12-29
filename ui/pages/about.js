@@ -42,6 +42,7 @@
     document.title = MB.t("about.title");
     $("version").textContent = (meta.displayVersion || meta.version || "") + (meta.codename ? " (" + meta.codename + ")" : "");
     $("version").title = meta.version || "";
+    $("based-on").textContent = MB.t("about.basedOn", { name: meta.baseName });
     $("stat-engine").textContent = MB.t("about.engines." + (meta.platform || "linux"));
     renderStats();
     renderUpdate();
@@ -84,6 +85,8 @@
   render();
   var pages = meta.pages || {};
   $("repo").href = meta.repository || "#";
+  $("base").href = meta.baseUrl || "#";
+  $("base").textContent = (meta.baseUrl || "").replace(/^https?:\/\//, "");
   $("settings-link").href = pages.settings || "#";
   $("btn-stats").href = pages.stats || "#";
   MB.send({ cmd: "getState" });

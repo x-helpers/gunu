@@ -276,7 +276,7 @@ pub enum DownloadNotice {
     },
 }
 
-/// Last navigation failure stored for a tab displaying `gunwale://error`.
+/// Last navigation failure stored for a tab displaying `gunu://error`.
 #[derive(Debug, Clone)]
 pub(super) struct TabErrorInfo {
     pub url: String,
@@ -562,7 +562,7 @@ pub struct Browser {
     /// The address of the warning that a tab got here. Its page says which one is meant, and anybody can write an
     /// address for that page.
     https_warnings: HashMap<TabId, String>,
-    /// Per-tab native error page state (`gunwale://error`); cleaned on close or navigation.
+    /// Per-tab native error page state (`gunu://error`); cleaned on close or navigation.
     tab_errors: HashMap<TabId, TabErrorInfo>,
     /// Addresses with a user name or a password in them, which only the engine gets.
     login_addresses: HashMap<TabId, String>,
@@ -1437,7 +1437,7 @@ impl Browser {
     }
 
     /// Restore saved tabs as *sleeping* (no web view, almost no memory) and return
-    /// the one to load. It is `gunwale://welcome` on first launch.
+    /// the one to load. It is `gunu://welcome` on first launch.
     fn restore_session(&mut self, mut session: Session) -> Option<TabId> {
         let now = Instant::now();
         if !self.is_private() && !self.config.onboarding_completed {
@@ -3420,7 +3420,7 @@ impl Browser {
             maybe_shrink_map(&mut self.recent_download_tabs);
         }
         // If an active HTTPS-Only upgrade already transitioned this tab to the
-        // HTTPS warning interstitial, do not overwrite it with `gunwale://error`.
+        // HTTPS warning interstitial, do not overwrite it with `gunu://error`.
         if self.tabs.get(id).is_some_and(|t| protocol::page_of(&t.url) == Some(InternalPage::HttpsWarning)) {
             return;
         }
@@ -3514,7 +3514,7 @@ impl Browser {
             },
         );
         self.clear_block_counts(id);
-        // Keep the failing URL visible in the omnibox while loading `gunwale://error` internally.
+        // Keep the failing URL visible in the omnibox while loading `gunu://error` internally.
         self.tabs.set_url(id, &url);
         self.tabs.set_loading(id, false);
         if self.full_screen.page() == Some(id) {
@@ -4654,7 +4654,7 @@ impl Browser {
     }
 
     // ------------------------------------------------------------------
-    // Native Gunwale Context Menus (reuses the single overlay WebView)
+    // Native gunu Context Menus (reuses the single overlay WebView)
     // ------------------------------------------------------------------
 
     fn workspaces_row(&self) -> serde_json::Value {

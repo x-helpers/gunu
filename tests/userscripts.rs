@@ -2,7 +2,7 @@
 //! page goes away at the last moment. They run in WebKit's own JavaScript engine.
 #![cfg(target_os = "linux")]
 
-use gunwale::userscripts::{UserScriptRule, scripts, styles};
+use gunu::userscripts::{UserScriptRule, scripts, styles};
 use javascriptcore::{Context, ContextExt, ExceptionExt};
 
 /// What the page at `address` sees of a rule that was compared with `compared`.

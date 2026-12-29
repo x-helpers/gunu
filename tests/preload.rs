@@ -2,7 +2,7 @@
 //! JavaScript engine.
 #![cfg(target_os = "linux")]
 
-use gunwale::preload::{PreloadMode, build_hover_preload_script};
+use gunu::preload::{PreloadMode, build_hover_preload_script};
 use javascriptcore::{Context, ContextExt, ExceptionExt};
 
 /// The addresses that the script asks for, one after the other, when the pointer rests on `link`.

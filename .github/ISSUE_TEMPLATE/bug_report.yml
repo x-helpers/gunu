@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        **A security problem?** Please don't write it here: see the [security policy](https://github.com/Hansolox80/gunwale/security/policy).
+        **A security problem?** Please don't write it here: see the [security policy](https://github.com/x-helpers/gunu/security/policy).
 
         A look at the newest version first can save you the work: Settings, About, *Check for updates*.
   - type: dropdown
@@ -33,9 +33,9 @@ body:
   - type: input
     id: version
     attributes:
-      label: Gunwale version
+      label: gunu version
       description: Settings, About.
-      placeholder: 1.0-b8
+      placeholder: 1.0-b9
     validations:
       required: true
   - type: dropdown

@@ -1,16 +1,16 @@
 # Security policy
 
-Gunwale opens untrusted websites, updates itself and can keep passwords, so a security problem
+gunu opens untrusted websites, updates itself and can keep passwords, so a security problem
 is worth reporting even when you are not sure about it.
 
 ## Supported versions
 
-Gunwale is in the **Open Sea** channel (beta). Fixes go into the newest version only: there are no
+gunu is in the **Open Sea** channel (beta). Fixes go into the newest version only: there are no
 patches for older betas, and the browser offers the update by itself.
 
 | Version | Supported |
 |---------|-----------|
-| The newest `1.0-b*` in [Releases](https://github.com/Hansolox80/gunwale/releases) | Yes |
+| The newest `1.0-b*` in [Releases](https://github.com/x-helpers/gunu/releases) | Yes |
 | Older `1.0-b*` | No, update first |
 | A build from `main` | Yes, say which commit |
 | The copy from the Microsoft Store | Yes, it is updated through the Store |
@@ -21,7 +21,7 @@ When the first **Harbor** (stable) version is out, this table will say for how l
 
 **Never open a public issue, pull request or discussion for a security problem.**
 
-Use a private report: [**Report a vulnerability**](https://github.com/Hansolox80/gunwale/security/advisories/new)
+Use a private report: [**Report a vulnerability**](https://github.com/x-helpers/gunu/security/advisories/new)
 (the *Security* tab of the repository, *Advisories*). Only the maintainer sees it, and the
 conversation about the fix stays there too.
 
@@ -43,7 +43,7 @@ Use a test profile with made-up data. Leave out real passwords, cookies and brow
 | Within 10 days | Whether it is confirmed, and how serious it is |
 | Within 30 days | A fix for serious problems, or a date for it |
 
-One person maintains Gunwale in their free time, so these are goals and not a contract. The advisory is
+One person maintains gunu in their free time, so these are goals and not a contract. The advisory is
 published after the fix is out, with credit to you unless you prefer none. There is no bug bounty.
 
 ## In scope
@@ -59,12 +59,12 @@ published after the fix is out, with credit to you unless you prefer none. There
 
 ## Out of scope
 
-- Problems of the web engine itself. Gunwale uses the one of your system, so report them to
+- Problems of the web engine itself. gunu uses the one of your system, so report them to
   [Microsoft](https://msrc.microsoft.com/) (WebView2), [WebKit](https://webkit.org/security-policy/)
-  (WebKitGTK) or [Apple](https://support.apple.com/102549) (WKWebView). If Gunwale makes such a problem
+  (WebKitGTK) or [Apple](https://support.apple.com/102549) (WKWebView). If gunu makes such a problem
   worse, that part is in scope.
 - Someone who already controls your user account or your computer.
 - An advertisement or tracker that isn't blocked: that is a normal
-  [issue](https://github.com/Hansolox80/gunwale/issues/new/choose).
+  [issue](https://github.com/x-helpers/gunu/issues/new/choose).
 - The warning of Windows about an unknown publisher. The Windows files are not signed yet; each release
-  has checksums and a build attestation: `gh attestation verify <file> --repo Hansolox80/gunwale`.
+  has checksums and a build attestation: `gh attestation verify <file> --repo x-helpers/gunu`.

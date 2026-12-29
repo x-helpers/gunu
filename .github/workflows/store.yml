@@ -39,7 +39,7 @@ jobs:
         shell: pwsh
         run: |
           pwsh -NoProfile -File packaging/windows/make_msix.ps1 `
-            -Binary target/x86_64-pc-windows-msvc/release/gunwale.exe `
+            -Binary target/x86_64-pc-windows-msvc/release/gunu.exe `
             -OutDir dist
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 

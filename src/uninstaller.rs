@@ -136,7 +136,7 @@ fn remove_package(program: &Path) -> Result<(), UninstallError> {
     }
 }
 
-/// Name of the package in an answer of `dpkg-query -S`: `gunwale: /usr/bin/gunwale`.
+/// Name of the package in an answer of `dpkg-query -S`: `gunu: /usr/bin/gunu`.
 fn package_in(answer: &str) -> Option<String> {
     let (name, _) = answer.lines().next()?.split_once(": ")?;
     let plain = |b: u8| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'+' | b':');
@@ -551,9 +551,9 @@ mod tests {
 
     #[test]
     fn only_the_name_of_a_package_reaches_the_package_manager() {
-        assert_eq!(package_in("gunwale: /usr/bin/gunwale\n").as_deref(), Some("gunwale"));
-        assert_eq!(package_in("gunwale:amd64: /usr/bin/gunwale\n").as_deref(), Some("gunwale:amd64"));
-        for odd in ["", "gunwale", "--purge: /usr/bin/gunwale", "a b: /x", "$(x): /x"] {
+        assert_eq!(package_in("gunu: /usr/bin/gunu\n").as_deref(), Some("gunu"));
+        assert_eq!(package_in("gunu:amd64: /usr/bin/gunu\n").as_deref(), Some("gunu:amd64"));
+        for odd in ["", "gunu", "--purge: /usr/bin/gunu", "a b: /x", "$(x): /x"] {
             assert_eq!(package_in(odd), None, "{odd}");
         }
     }
@@ -564,7 +564,7 @@ mod tests {
         assert!(!is_safe_removal_path(Path::new("relative/path")));
         assert!(!is_safe_removal_path(Path::new("/")));
         assert!(!is_safe_removal_path(Path::new("/home")));
-        assert!(!is_safe_removal_path(Path::new("/etc/gunwale")));
+        assert!(!is_safe_removal_path(Path::new("/etc/gunu")));
         assert!(!is_safe_removal_path(Path::new("/tmp/../etc")));
         #[cfg(target_os = "windows")]
         {
@@ -572,11 +572,11 @@ mod tests {
             assert!(!is_safe_removal_path(Path::new(r"C:\Users")));
             assert!(!is_safe_removal_path(Path::new(r"C:\Windows\Temp")));
             assert!(!is_safe_removal_path(Path::new(r"C:\Users\alice\..\bob")));
-            assert!(is_safe_removal_path(Path::new(r"C:\Users\alice\AppData\Roaming\Gunwale Project\Gunwale")));
+            assert!(is_safe_removal_path(Path::new(r"C:\Users\alice\AppData\Roaming\gunu Project\gunu")));
         }
         #[cfg(not(target_os = "windows"))]
         {
-            assert!(is_safe_removal_path(Path::new("/home/alice/.config/Gunwale")));
+            assert!(is_safe_removal_path(Path::new("/home/alice/.config/gunu")));
         }
     }
 

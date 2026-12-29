@@ -5,7 +5,7 @@
 # GPU (% avg & Dedicated VRAM MB over 10s) at 0 tabs idle and switching tabs/UI.
 #
 # Usage:
-#   powershell -ExecutionPolicy Bypass -File benchmarks\phase3_bench.ps1 -Binary target\release\gunwale.exe -Label phase2-baseline
+#   powershell -ExecutionPolicy Bypass -File benchmarks\phase3_bench.ps1 -Binary target\release\gunu.exe -Label phase2-baseline
 param(
     [Parameter(Mandatory = $true)][string]$Binary,
     [string]$Label = "phase2-baseline",
@@ -71,7 +71,7 @@ public static class WinBench3 {
                 RECT r;
                 if (GetWindowRect(h, out r)) {
                     int w = r.R - r.L, ht = r.B - r.T;
-                    if (w >= 400 && ht >= 300 && t.ToString().IndexOf("Gunwale", StringComparison.OrdinalIgnoreCase) >= 0) {
+                    if (w >= 400 && ht >= 300 && t.ToString().IndexOf("gunu", StringComparison.OrdinalIgnoreCase) >= 0) {
                         if (w * ht > bestArea) { bestArea = w * ht; found = h; }
                     }
                 }

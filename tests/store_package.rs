@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use gunwale::branding;
+use gunu::branding;
 
 const MANIFEST: &str = include_str!("../packaging/windows/AppxManifest.xml");
 
@@ -24,7 +24,7 @@ fn the_identity_is_the_one_of_partner_center() {
 
 #[test]
 fn each_language_of_the_browser_is_listed() {
-    for (code, _) in gunwale::i18n::available_languages() {
+    for (code, _) in gunu::i18n::available_languages() {
         assert!(MANIFEST.contains(&format!("<Resource Language=\"{code}")), "{code}");
     }
 }

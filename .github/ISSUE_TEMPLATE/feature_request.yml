@@ -1,11 +1,11 @@
 name: Feature request
-description: Something that Gunwale should do, or do better
+description: Something that gunu should do, or do better
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        Gunwale stays light on purpose. An idea has the best chance when it costs no memory while nobody uses it, needs no account or server, and fits a calm interface.
+        gunu stays light on purpose. An idea has the best chance when it costs no memory while nobody uses it, needs no account or server, and fits a calm interface.
   - type: textarea
     id: problem
     attributes:

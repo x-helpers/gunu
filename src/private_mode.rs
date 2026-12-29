@@ -106,7 +106,7 @@ impl Ending {
 }
 
 /// Prefix shared by every ephemeral private browsing profile directory.
-pub const PRIVATE_DIR_PREFIX: &str = "gunwale-private-";
+pub const PRIVATE_DIR_PREFIX: &str = "gunu-private-";
 
 /// Marker file locked exclusively while a [`PrivateProfile`] is live.
 const LOCK_FILE: &str = ".lock";
@@ -323,7 +323,7 @@ pub fn cleanup_orphaned_profiles() -> usize {
     removed
 }
 
-/// Remove orphaned `gunwale-private-*` subdirectories inside `base`.
+/// Remove orphaned `gunu-private-*` subdirectories inside `base`.
 ///
 /// Never follows symlinks, never touches unrelated directories, never removes
 /// profiles made by this process, and skips profiles whose `.lock` file is still
@@ -365,7 +365,7 @@ pub fn cleanup_orphaned_profiles_in(base: &Path) -> usize {
     removed
 }
 
-/// Parse `<pid>` from `gunwale-private-<pid>-...`.
+/// Parse `<pid>` from `gunu-private-<pid>-...`.
 fn parse_profile_pid(dir_name: &str) -> Option<u32> {
     let rest = dir_name.strip_prefix(PRIVATE_DIR_PREFIX)?;
     let pid_part = rest.split('-').next()?;

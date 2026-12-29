@@ -387,7 +387,7 @@ pub fn normalize_url(text: &str) -> Option<String> {
 }
 
 fn normalize_internal(text: &str) -> Option<String> {
-    // Accept `gunwale://settings`, `gunwale:settings`, `GUNWALE://About/`.
+    // Accept `gunu://settings`, `gunu:settings`, `GUNU://About/`.
     let after = &text[PROTOCOL_SCHEME.len() + 1..];
     let after = after.trim_start_matches('/');
     let host: String = after.split(['/', '?', '#']).next().unwrap_or_default().to_ascii_lowercase();
@@ -793,7 +793,7 @@ mod tests {
         search.engines.push(maps);
         let opens = |text: &str| resolve_input(text, &search).unwrap().into_url();
         assert_eq!(opens("yt rust 2024"), "https://www.youtube.com/results?search_query=rust+2024");
-        assert_eq!(opens("  GH  gunwale "), "https://github.com/search?q=gunwale", "capitals and spaces don't matter");
+        assert_eq!(opens("  GH  gunu "), "https://github.com/search?q=gunu", "capitals and spaces don't matter");
         assert_eq!(opens("yt https://example.com/a?b=c"), "https://www.youtube.com/results?search_query=https%3A%2F%2Fexample.com%2Fa%3Fb%3Dc");
         assert_eq!(opens("mapa são luís/ma"), "https://maps.example/find/s%C3%A3o%20lu%C3%ADs%2Fma/all?z=1");
         // The keyword alone, inside other words, or of nobody.

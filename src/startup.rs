@@ -511,55 +511,55 @@ mod tests {
 
     #[test]
     fn linux_autostart_desktop_formatting() {
-        let content = format_linux_autostart_desktop("/usr/local/bin/gunwale");
+        let content = format_linux_autostart_desktop("/usr/local/bin/gunu");
         assert!(content.starts_with("[Desktop Entry]\n"));
         assert!(content.contains(&format!("Name={}\n", branding::APP_NAME)));
         assert!(content.contains(&format!("Icon={}\n", branding::APP_ID)));
-        assert!(content.contains("Exec=\"/usr/local/bin/gunwale\"\n"));
+        assert!(content.contains("Exec=\"/usr/local/bin/gunu\"\n"));
         assert!(content.contains("X-GNOME-Autostart-enabled=true\n"));
 
         // Escapes quotes, dollar signs, and strips newlines.
-        let tricky = format_linux_autostart_desktop("/opt/my \"app\"/$HOME\n/gunwale");
-        assert!(tricky.contains(r#"Exec="/opt/my \"app\"/\$HOME/gunwale""#));
-        assert!(!tricky.contains("Exec=\"/opt/my \"app\"/$HOME\n/gunwale\""));
+        let tricky = format_linux_autostart_desktop("/opt/my \"app\"/$HOME\n/gunu");
+        assert!(tricky.contains(r#"Exec="/opt/my \"app\"/\$HOME/gunu""#));
+        assert!(!tricky.contains("Exec=\"/opt/my \"app\"/$HOME\n/gunu\""));
         assert_eq!(escape_desktop_exec_arg("/opt/100%u/a"), r#""/opt/100%%u/a""#);
     }
 
     #[test]
     fn macos_launch_agent_plist_formatting() {
-        let content = format_macos_launch_agent_plist("/Applications/Gunwale.app/Contents/MacOS/gunwale");
+        let content = format_macos_launch_agent_plist("/Applications/gunu.app/Contents/MacOS/gunu");
         assert!(content.starts_with("<?xml version=\"1.0\" encoding=\"UTF-8\"?>"));
         assert!(content.contains(&format!("<string>{}</string>", branding::APP_ID)));
-        assert!(content.contains("<string>/Applications/Gunwale.app/Contents/MacOS/gunwale</string>"));
+        assert!(content.contains("<string>/Applications/gunu.app/Contents/MacOS/gunu</string>"));
         assert!(content.contains("<key>RunAtLoad</key>"));
         assert!(content.contains("<true/>"));
 
         // Escapes XML metacharacters.
-        let tricky = format_macos_launch_agent_plist("/Users/a&b/<app>/gunwale");
-        assert!(tricky.contains("<string>/Users/a&amp;b/&lt;app&gt;/gunwale</string>"));
+        let tricky = format_macos_launch_agent_plist("/Users/a&b/<app>/gunu");
+        assert!(tricky.contains("<string>/Users/a&amp;b/&lt;app&gt;/gunu</string>"));
     }
 
     #[test]
     fn windows_run_command_formats_unc_spaces_and_quotes() {
         assert_eq!(
-            format_windows_run_command(r"D:\Antigravity Projetos\Software\gunwale.exe"),
-            r#""D:\Antigravity Projetos\Software\gunwale.exe" --autostart"#
+            format_windows_run_command(r"D:\Antigravity Projetos\Software\gunu.exe"),
+            r#""D:\Antigravity Projetos\Software\gunu.exe" --autostart"#
         );
         assert_eq!(
-            format_windows_run_command(r"\\?\C:\Program Files\Gunwale\gunwale.exe"),
-            r#""C:\Program Files\Gunwale\gunwale.exe" --autostart"#
+            format_windows_run_command(r"\\?\C:\Program Files\gunu\gunu.exe"),
+            r#""C:\Program Files\gunu\gunu.exe" --autostart"#
         );
         assert_eq!(
-            format_windows_run_command("  \"\\\\?\\D:\\My Apps\\gunwale.exe\"\r\n\0 "),
-            r#""D:\My Apps\gunwale.exe" --autostart"#
+            format_windows_run_command("  \"\\\\?\\D:\\My Apps\\gunu.exe\"\r\n\0 "),
+            r#""D:\My Apps\gunu.exe" --autostart"#
         );
         assert_eq!(
-            format_windows_run_command(r"\\?\UNC\server\Apps & more\gunwale.exe"),
-            r#""\\server\Apps & more\gunwale.exe" --autostart"#
+            format_windows_run_command(r"\\?\UNC\server\Apps & more\gunu.exe"),
+            r#""\\server\Apps & more\gunu.exe" --autostart"#
         );
         assert_eq!(
-            format_windows_run_command(r"\\server\apps\gunwale.exe"),
-            r#""\\server\apps\gunwale.exe" --autostart"#
+            format_windows_run_command(r"\\server\apps\gunu.exe"),
+            r#""\\server\apps\gunu.exe" --autostart"#
         );
     }
 
@@ -567,9 +567,9 @@ mod tests {
     #[test]
     fn only_the_entry_of_this_copy_is_forgotten() {
         let (this, other) = if cfg!(windows) {
-            (r"\\?\C:\Apps\João & co\gunwale.exe", r"C:\Programs\gunwale.exe")
+            (r"\\?\C:\Apps\João & co\gunu.exe", r"C:\Programs\gunu.exe")
         } else {
-            ("/home/a/$HOME & co/gunwale", "/opt/gunwale")
+            ("/home/a/$HOME & co/gunu", "/opt/gunu")
         };
         let entry = |program: &str| {
             if cfg!(windows) {

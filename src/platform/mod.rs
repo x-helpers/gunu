@@ -513,7 +513,7 @@ pub enum TabSignal {
     },
     /// A website tried to open this address in a window, without a click or a key of the person.
     WindowRefused(String),
-    /// User right-clicked inside a website tab (rendered in the Gunwale overlay).
+    /// User right-clicked inside a website tab (rendered in the gunu overlay).
     ContextMenu(WebContextMenuInfo),
     /// Ctrl+Scroll: +1 zoom in, -1 zoom out.
     ZoomStep(i8),
@@ -539,7 +539,7 @@ pub enum TabSignal {
     /// The engine shows its own error page (WebView2). The "finished" event of that load comes
     /// next, like that of a good page, and `NavigationFailed` only after it.
     EngineErrorPage,
-    /// A top-level HTTP(S) navigation failed (non-canceled); show `gunwale://error`.
+    /// A top-level HTTP(S) navigation failed (non-canceled); show `gunu://error`.
     NavigationFailed {
         url: String,
         code: String,

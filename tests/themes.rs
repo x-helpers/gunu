@@ -1,6 +1,6 @@
 //! The themes of `ui/shared/tokens.css`: they can be read, and the window has the same colours.
 
-use gunwale::config::{CustomTheme, PrivateTint, Theme};
+use gunu::config::{CustomTheme, PrivateTint, Theme};
 
 const TOKENS: &str = include_str!("../ui/shared/tokens.css");
 

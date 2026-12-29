@@ -4,11 +4,11 @@
 
 use std::collections::{BTreeMap, HashSet};
 
-use gunwale::adblock::{self, ContentFilter, ResourceType, RuleEngine};
-use gunwale::config::{Config, KeywordEngine, Search, Session, read_config};
-use gunwale::ipc::{self, Capability};
-use gunwale::vault::{PasswordEntry, Vault};
-use gunwale::{
+use gunu::adblock::{self, ContentFilter, ResourceType, RuleEngine};
+use gunu::config::{Config, KeywordEngine, Search, Session, read_config};
+use gunu::ipc::{self, Capability};
+use gunu::vault::{PasswordEntry, Vault};
+use gunu::{
     autocomplete, autofill, downloads, favicons, migration, navigation, page_scripts, privacy, protocol,
     release_notes, startup, tabs, updater, userscripts, vault,
 };
@@ -65,7 +65,7 @@ impl Random {
 }
 
 const PIECES: &[&str] = &[
-    "https://", "http://", "HTTPS://", "wss://", "ftp://", "file:///", "data:", "javascript:", "gunwale://", "://", ":", "/", "//", "\\",
+    "https://", "http://", "HTTPS://", "wss://", "ftp://", "file:///", "data:", "javascript:", "gunu://", "://", ":", "/", "//", "\\",
     "?", "#", "@", "&", "=", "%", "%2", "%C3", "%C3%A9", "%00", "%zz", "+", ".", "..", "-", "_", "~", "*", "|", "||", "^", "$", "!", "@@", "##",
     "#@#", "$third-party", "$domain=", "a", "b", "example.com", "www.", "co.uk", "com.br", "xn--", "xn--p1ai", "localhost", "127.0.0.1", "[::1]",
     "[", "]", "(", ")", "{", "}", "<", ">", "\"", "'", "`", ",", ";", " ", "\t", "\r", "\n", "\r\n", "\0", "\u{1b}", "é", "ã", "ß", "İ", "漢", "字", "🚢",
@@ -145,7 +145,7 @@ fn addresses() {
 #[test]
 fn websites_stay_websites() {
     many(2, 4_000, |r| {
-        let site = format!("https://{}.{}/{}", r.of(&["gunwale", "a", "settings", "gunwale.settings"]), r.of(&["com", "netlify.app", "invalid.com"]), r.text(5));
+        let site = format!("https://{}.{}/{}", r.of(&["gunu", "a", "settings", "gunu.settings"]), r.of(&["com", "netlify.app", "invalid.com"]), r.text(5));
         if url::Url::parse(&site).is_ok() {
             assert!(!protocol::is_internal(&site), "{site:?}");
             assert_eq!(Capability::of_view(ipc::Source::Tab(1), &site, true), Capability::Web, "{site:?}");

@@ -1,10 +1,10 @@
-# Deep Performance Benchmark Harness for Gunwale (Windows)
+# Deep Performance Benchmark Harness for gunu (Windows)
 # Produces complete per-process breakdowns, cold start (1 warm-up + 5 runs),
 # local navigation timing (simple.html & heavy.html), CPU/GPU (idle, tab switch, scroll),
 # 50-tab churn, binary size, and embedded asset size breakdown.
 #
 # Usage:
-#   powershell -ExecutionPolicy Bypass -File benchmarks\deep_bench.ps1 -Binary target\release\gunwale.exe -OutPath benchmarks\results\deep-opt-before.json -Label deep-opt-before
+#   powershell -ExecutionPolicy Bypass -File benchmarks\deep_bench.ps1 -Binary target\release\gunu.exe -OutPath benchmarks\results\deep-opt-before.json -Label deep-opt-before
 
 param(
     [Parameter(Mandatory = $true)][string]$Binary,
@@ -59,7 +59,7 @@ public static class DeepBenchWin {
                 RECT r;
                 if (GetWindowRect(h, out r)) {
                     int w = r.R - r.L, ht = r.B - r.T;
-                    if (w >= 400 && ht >= 300 && t.ToString().IndexOf("Gunwale", StringComparison.OrdinalIgnoreCase) >= 0) {
+                    if (w >= 400 && ht >= 300 && t.ToString().IndexOf("gunu", StringComparison.OrdinalIgnoreCase) >= 0) {
                         if (w * ht > bestArea) { bestArea = w * ht; found = h; }
                     }
                 }

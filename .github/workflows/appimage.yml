@@ -47,14 +47,14 @@ jobs:
         run: |
           cargo build --release
           echo "The newest version of the C library that it asks for:"
-          objdump -T target/release/gunwale | grep -oE 'GLIBC_[0-9.]+.*' | sort -V | tail -n 6
+          objdump -T target/release/gunu | grep -oE 'GLIBC_[0-9.]+.*' | sort -V | tail -n 6
           bash packaging/linux/build_appimage.sh --out-dir out
-          mv out/*.AppImage out/Gunwale.AppImage
+          mv out/*.AppImage out/gunu.AppImage
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: appimage
-          path: out/Gunwale.AppImage
+          path: out/gunu.AppImage
           retention-days: 3
 
   open:
@@ -88,7 +88,7 @@ jobs:
         run: |
           sudo modprobe fuse || true
           docker run --rm --privileged --device /dev/fuse -v "$PWD:/work" ${{ matrix.image }} \
-            bash /work/packaging/linux/try_appimage.sh /work/out/Gunwale.AppImage /work/out
+            bash /work/packaging/linux/try_appimage.sh /work/out/gunu.AppImage /work/out
 
       - name: Keep the pictures and the logs
         if: always()

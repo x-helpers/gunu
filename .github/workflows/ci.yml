@@ -76,7 +76,7 @@ jobs:
             choco install nsis --version=3.13.0 -y --no-progress
           }
           cargo build
-          python packaging/windows/test_installer.py $makensis target/debug/gunwale.exe
+          python packaging/windows/test_installer.py $makensis target/debug/gunu.exe
           exit $LASTEXITCODE
 
       # Opens a window with the engine of the system. Its result is for reading: it depends on

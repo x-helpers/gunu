@@ -1,7 +1,7 @@
 [Desktop Entry]
 Version=1.0
 Type=Application
-Name=Gunwale
+Name=gunu
 GenericName=Web Browser
 GenericName[pt_BR]=Navegador Web
 GenericName[fr]=Navigateur Web
@@ -11,13 +11,13 @@ Comment[pt_BR]=Um navegador web leve e minimalista
 Comment[fr]=Un navigateur Web léger et minimaliste
 Comment[ru]=Лёгкий и минималистичный веб-браузер
 Keywords=web;browser;internet;http;https;private;tabs;
-Exec=gunwale %U
-Icon=gunwale
+Exec=gunu %U
+Icon=gunu
 Terminal=false
 Categories=Network;WebBrowser;
 MimeType=text/html;text/xml;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;
 StartupNotify=true
-StartupWMClass=dev.gunwale.Browser
+StartupWMClass=dev.gunu.Browser
 Actions=new-window;new-private-window;
 
 [Desktop Action new-window]
@@ -25,11 +25,11 @@ Name=New Window
 Name[pt_BR]=Nova Janela
 Name[fr]=Nouvelle fenêtre
 Name[ru]=Новое окно
-Exec=gunwale
+Exec=gunu
 
 [Desktop Action new-private-window]
 Name=New Private Window
 Name[pt_BR]=Nova Janela Privativa
 Name[fr]=Nouvelle fenêtre privée
 Name[ru]=Новое приватное окно
-Exec=gunwale --private
+Exec=gunu --private

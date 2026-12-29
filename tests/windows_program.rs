@@ -8,7 +8,7 @@ fn number(file: &[u8], at: usize, bytes: usize) -> usize {
 /// `DependentLoadFlags`: with it a library next to the program is never loaded in place of one of Windows.
 #[test]
 fn the_libraries_of_the_program_come_from_windows() {
-    let file = std::fs::read(env!("CARGO_BIN_EXE_gunwale")).unwrap();
+    let file = std::fs::read(env!("CARGO_BIN_EXE_gunu")).unwrap();
     let pe = number(&file, 0x3c, 4);
     let sections = pe + 24 + number(&file, pe + 20, 2);
     let load_config = number(&file, pe + 24 + 112 + 10 * 8, 4);

@@ -4,7 +4,7 @@
 # nothing, so this script looks first, and says what to install.
 set -eu
 HERE="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
-PROGRAM="${HERE}/usr/bin/gunwale"
+PROGRAM="${HERE}/usr/bin/gunu"
 export PATH="${HERE}/usr/bin${PATH:+:${PATH}}"
 export XDG_DATA_DIRS="${HERE}/usr/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
 
@@ -42,38 +42,38 @@ command="${install:+sudo ${install} ${packages}}"
 
 case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in
   pt*)
-    title="O Gunwale ainda não pode abrir"
-    engine="O Gunwale mostra os sites com o motor web do seu sistema, o WebKitGTK 4.1, e ele não está instalado neste computador."
-    library="O Gunwale usa bibliotecas que não estão instaladas neste computador."
-    with_command="Instale o que falta com este comando e abra o Gunwale de novo:"
-    with_any="Instale os pacotes do seu sistema que trazem o que falta e abra o Gunwale de novo."
+    title="O gunu ainda não pode abrir"
+    engine="O gunu mostra os sites com o motor web do seu sistema, o WebKitGTK 4.1, e ele não está instalado neste computador."
+    library="O gunu usa bibliotecas que não estão instaladas neste computador."
+    with_command="Instale o que falta com este comando e abra o gunu de novo:"
+    with_any="Instale os pacotes do seu sistema que trazem o que falta e abra o gunu de novo."
     missing="Falta:"
     old="Este arquivo precisa de um Linux mais novo que o deste computador:"
     ;;
   fr*)
-    title="Gunwale ne peut pas encore s’ouvrir"
-    engine="Gunwale affiche les sites avec le moteur web de votre système, WebKitGTK 4.1, et il n’est pas installé sur cet ordinateur."
-    library="Gunwale utilise des bibliothèques qui ne sont pas installées sur cet ordinateur."
-    with_command="Installez ce qui manque avec cette commande, puis rouvrez Gunwale :"
-    with_any="Installez les paquets de votre système qui fournissent ce qui manque, puis rouvrez Gunwale."
+    title="gunu ne peut pas encore s’ouvrir"
+    engine="gunu affiche les sites avec le moteur web de votre système, WebKitGTK 4.1, et il n’est pas installé sur cet ordinateur."
+    library="gunu utilise des bibliothèques qui ne sont pas installées sur cet ordinateur."
+    with_command="Installez ce qui manque avec cette commande, puis rouvrez gunu :"
+    with_any="Installez les paquets de votre système qui fournissent ce qui manque, puis rouvrez gunu."
     missing="Il manque :"
     old="Ce fichier demande un Linux plus récent que celui de cet ordinateur :"
     ;;
   ru*)
-    title="Gunwale пока не может открыться"
-    engine="Gunwale показывает сайты с помощью веб-движка вашей системы, WebKitGTK 4.1, а на этом компьютере он не установлен."
-    library="Gunwale использует библиотеки, которые не установлены на этом компьютере."
-    with_command="Установите недостающее этой командой и снова откройте Gunwale:"
-    with_any="Установите пакеты вашей системы, в которых есть недостающее, и снова откройте Gunwale."
+    title="gunu пока не может открыться"
+    engine="gunu показывает сайты с помощью веб-движка вашей системы, WebKitGTK 4.1, а на этом компьютере он не установлен."
+    library="gunu использует библиотеки, которые не установлены на этом компьютере."
+    with_command="Установите недостающее этой командой и снова откройте gunu:"
+    with_any="Установите пакеты вашей системы, в которых есть недостающее, и снова откройте gunu."
     missing="Не хватает:"
     old="Этому файлу нужен Linux новее, чем на этом компьютере:"
     ;;
   *)
-    title="Gunwale can't open yet"
-    engine="Gunwale shows websites with the web engine of your system, WebKitGTK 4.1, and it isn't installed on this computer."
-    library="Gunwale uses libraries that aren't installed on this computer."
-    with_command="Install what is missing with this command, then open Gunwale again:"
-    with_any="Install the packages of your system that have what is missing, then open Gunwale again."
+    title="gunu can't open yet"
+    engine="gunu shows websites with the web engine of your system, WebKitGTK 4.1, and it isn't installed on this computer."
+    library="gunu uses libraries that aren't installed on this computer."
+    with_command="Install what is missing with this command, then open gunu again:"
+    with_any="Install the packages of your system that have what is missing, then open gunu again."
     missing="Missing:"
     old="This file needs a newer Linux than the one on this computer:"
     ;;
@@ -112,7 +112,7 @@ if [ ! -t 2 ] && [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
       zenity) exec zenity --error --no-markup --width=480 --title="${title}" --text="${text}" ;;
       kdialog) exec kdialog --title "${title}" --error "${text}" ;;
       xmessage) exec xmessage -center "${text}" ;;
-      notify-send) exec notify-send --urgency=critical --app-name=Gunwale "${title}" "${text}" ;;
+      notify-send) exec notify-send --urgency=critical --app-name=gunu "${title}" "${text}" ;;
     esac >/dev/null 2>&1 &
     break
   done

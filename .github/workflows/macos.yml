@@ -59,19 +59,19 @@ jobs:
 
       # Opens the packaged app itself: bundle, profile and window, the way a
       # person on a Mac would. The engine checks above open a test window;
-      # this one proves Gunwale.app starts, shows a window and quits clean.
+      # this one proves gunu.app starts, shows a window and quits clean.
       # It decides the build: no tag without this green (see CLAUDE.md).
-      - name: GUI smoke test (packaged Gunwale.app)
+      - name: GUI smoke test (packaged gunu.app)
         timeout-minutes: 6
         shell: bash
         run: |
-          cargo build --bin gunwale
+          cargo build --bin gunu
           bash packaging/macos/build_app.sh \
-            --binary target/debug/gunwale \
+            --binary target/debug/gunu \
             --arch "$(uname -m)" \
             --out-dir smoke-dist
           bash packaging/macos/smoke_test.sh \
-            smoke-dist/Gunwale.app smoke-out
+            smoke-dist/gunu.app smoke-out
 
       - name: Upload GUI smoke evidence
         if: always()

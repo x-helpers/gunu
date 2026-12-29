@@ -1,6 +1,8 @@
 # Third-party notices
 
-Gunwale's own code is under the [MIT License](LICENSE). The parts below are not:
+gunu is based on Gunwale (<https://github.com/Hansolox80/gunwale>), copyright (c)
+2026 The Gunwale Contributors. That code and gunu's own are under the
+[MIT License](LICENSE). The parts below are not:
 they are under the Mozilla Public License 2.0, whose text is at
 <https://mozilla.org/MPL/2.0/>, except for the last one, which comes with its own.
 
@@ -8,7 +10,7 @@ they are under the Mozilla Public License 2.0, whose text is at
 
 The source code of each one, at the version used, can be downloaded from the page
 given here. The versions of a release are in the `Cargo.lock` file of its source
-code, at <https://github.com/Hansolox80/gunwale>.
+code, at <https://github.com/x-helpers/gunu>.
 
 | Library | Used for | Source code |
 | --- | --- | --- |

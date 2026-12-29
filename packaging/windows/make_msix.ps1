@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Builds the MSIX package of Gunwale for the Microsoft Store.
+    Builds the MSIX package of gunu for the Microsoft Store.
 
 .DESCRIPTION
     Needs the Windows SDK (makeappx.exe and makepri.exe). The package is not signed: the Store signs
@@ -8,7 +8,7 @@
     script with -Unpacked and then the Add-AppxPackage command that it prints.
 
 .PARAMETER Binary
-    gunwale.exe compiled with "--features store". Without it, the script compiles one.
+    gunu.exe compiled with "--features store". Without it, the script compiles one.
 
 .PARAMETER OutDir
     Output directory (default: dist).
@@ -109,7 +109,7 @@ if ([string]::IsNullOrWhiteSpace($Binary)) {
         "build", "--release", "--features", "store", "--target", $target,
         "--manifest-path", (Join-Path $RepoRoot "Cargo.toml"), "--target-dir", (Join-Path $RepoRoot "target")
     )
-    $Binary = Join-Path $RepoRoot "target/$target/release/gunwale.exe"
+    $Binary = Join-Path $RepoRoot "target/$target/release/gunu.exe"
 }
 if (-not (Test-Path -LiteralPath $Binary -PathType Leaf)) {
     throw "Release binary not found: $Binary"
@@ -121,9 +121,9 @@ if ([string]::IsNullOrWhiteSpace($OutDir)) {
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 $OutDir = (Resolve-Path -LiteralPath $OutDir).Path
 
-$bundleName = "gunwale-v$Version-windows-$Arch-store"
+$bundleName = "gunu-v$Version-windows-$Arch-store"
 $msix = Join-Path $OutDir "$bundleName.msix"
-$tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("gunwale-msix-" + [System.Guid]::NewGuid().ToString("N"))
+$tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("gunu-msix-" + [System.Guid]::NewGuid().ToString("N"))
 $stageDir = Join-Path $tempRoot $bundleName
 
 try {
@@ -153,7 +153,7 @@ try {
         "/of", (Join-Path $stageDir "resources.pri"), "/o"
     )
 
-    Copy-Item -LiteralPath $Binary -Destination (Join-Path $stageDir "gunwale.exe")
+    Copy-Item -LiteralPath $Binary -Destination (Join-Path $stageDir "gunu.exe")
     foreach ($file in "LICENSE", "THIRD-PARTY-NOTICES.md") {
         Copy-Item -LiteralPath (Join-Path $RepoRoot $file) -Destination $stageDir
     }

@@ -244,7 +244,7 @@ fn copy_for_us(from: &Path, to: &Path) -> std::io::Result<()> {
 }
 
 /// How the copies are named. One stays behind when the browser is ended in the middle of an import.
-const COPY_PREFIX: &str = "gunwale-import-";
+const COPY_PREFIX: &str = "gunu-import-";
 
 fn remove_old_copies(folder: &Path) {
     // Another window may be importing right now.

@@ -2731,7 +2731,7 @@ mod tests {
 
     #[test]
     fn signals_the_parent_ignores_are_read_from_the_process_status() {
-        let ignored = ignored_signals("Name:\tgunwale\nSigBlk:\t0000000000000000\nSigIgn:\t0000000000001003\n");
+        let ignored = ignored_signals("Name:\tgunu\nSigBlk:\t0000000000000000\nSigIgn:\t0000000000001003\n");
         assert_eq!([1, 2, 13, 15].map(|s| ignored & (1 << (s - 1)) != 0), [true, true, true, false]);
         assert_eq!(ignored_signals("Name:\tx\n"), 0);
     }

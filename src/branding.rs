@@ -1,4 +1,4 @@
-//! Product identity for Gunwale.
+//! Product identity for gunu.
 //!
 //! Every user-visible or on-disk reference to the product identity comes from
 //! this module. The UI never hard-codes the name either: it receives it through
@@ -6,19 +6,19 @@
 //! the `{app}` placeholder.
 
 /// Human-readable product name shown in the window title and UI.
-pub const APP_NAME: &str = "Gunwale";
+pub const APP_NAME: &str = "gunu";
 
 /// Reverse-DNS application identifier (used for OS integration).
-pub const APP_ID: &str = "dev.gunwale.Browser";
+pub const APP_ID: &str = "dev.gunu.Browser";
 
-/// Scheme used for internal pages, e.g. `gunwale://settings`.
-pub const PROTOCOL_SCHEME: &str = "gunwale";
+/// Scheme used for internal pages, e.g. `gunu://settings`.
+pub const PROTOCOL_SCHEME: &str = "gunu";
 
 /// Directory name used under the OS config/data directories.
-pub const CONFIG_DIR_NAME: &str = "Gunwale";
+pub const CONFIG_DIR_NAME: &str = "gunu";
 
 /// Organisation segment used by `directories::ProjectDirs` (macOS / Windows).
-pub const ORGANIZATION: &str = "Gunwale Project";
+pub const ORGANIZATION: &str = "gunu Project";
 
 /// Qualifier segment used by `directories::ProjectDirs` (macOS bundle style).
 pub const QUALIFIER: &str = "dev";
@@ -80,17 +80,21 @@ pub fn channel_name() -> &'static str {
 }
 
 /// GitHub repository owner (used by the lightweight update checker and links).
-pub const REPO_OWNER: &str = "Hansolox80";
+pub const REPO_OWNER: &str = "x-helpers";
 
 /// GitHub repository name (used by the lightweight update checker and links).
-pub const REPO_NAME: &str = "gunwale";
+pub const REPO_NAME: &str = "gunu";
 
 /// The list of the website with add-ons for everybody (`docs/addons.md`), over HTTPS. Empty: there is none
 /// yet, and the page of the add-ons doesn't show that part.
 pub const ADDON_STORE: &str = "";
 
 /// Source repository URL.
-pub const REPOSITORY_URL: &str = "https://github.com/Hansolox80/gunwale";
+pub const REPOSITORY_URL: &str = "https://github.com/x-helpers/gunu";
+
+/// The browser that this one is based on: the About page and Settings name it, with its link.
+pub const BASE_NAME: &str = "Gunwale";
+pub const BASE_URL: &str = "https://github.com/Hansolox80/gunwale";
 
 /// GitHub Releases API endpoint for checking the latest version.
 pub fn releases_api_url() -> String {

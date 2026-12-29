@@ -240,7 +240,7 @@ pub fn prefetch_document(url: &str, cache: &mut PrefetchCache, timeout: Duration
         .max_redirects(3)
         .proxy(crate::proxy::for_own_requests())
         .http_status_as_error(false)
-        .user_agent("Gunwale-Preload/1.0")
+        .user_agent("gunu-Preload/1.0")
         .build();
     let agent = crate::outside::Guard::new(trimmed).agent(config);
 
@@ -416,7 +416,7 @@ mod tests {
         let blocked_urls = [
             "",
             "not a url",
-            "gunwale://settings",
+            "gunu://settings",
             "about:blank",
             "file:///etc/hosts",
             "javascript:alert(1)",

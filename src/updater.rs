@@ -376,7 +376,7 @@ pub struct UpdateInfo {
 }
 
 impl UpdateInfo {
-    /// "Gunwale 1.0-b4 — Keel". The code name belongs to a line of versions (`major.minor`).
+    /// "gunu 1.0-b4 — Keel". The code name belongs to a line of versions (`major.minor`).
     pub fn display_name(&self) -> String {
         let name = format!("{} {}", crate::branding::APP_NAME, crate::branding::format_display_version(&self.version));
         let same_line = SemVer::parse(&self.version)
@@ -924,7 +924,7 @@ mod tests {
     fn visible_update_respects_skipped_version() {
         let info = UpdateInfo {
             version: "0.2.0".into(),
-            release_url: "https://github.com/Hansolox80/gunwale/releases/tag/v0.2.0".into(),
+            release_url: "https://github.com/x-helpers/gunu/releases/tag/v0.2.0".into(),
             published_at: "2026-01-01T00:00:00Z".into(),
             ..Default::default()
         };
@@ -947,7 +947,7 @@ mod tests {
     fn parse_github_release_cases() {
         let newer_json = serde_json::json!({
             "tag_name": "v0.2.0",
-            "html_url": "https://github.com/Hansolox80/gunwale/releases/tag/v0.2.0",
+            "html_url": "https://github.com/x-helpers/gunu/releases/tag/v0.2.0",
             "body": "One **bold** sentence.\n\n> **Channel:** x\n\n## Highlights\n- **Fast:** very.",
             "published_at": "2026-03-10T12:00:00Z"
         })
@@ -956,7 +956,7 @@ mod tests {
         match parse_github_release(&newer_json, "0.1.0", Some("\"etag-1\"".into())) {
             UpdateOutcome::UpdateAvailable { info, etag } => {
                 assert_eq!(info.version, "0.2.0");
-                assert_eq!(info.release_url, "https://github.com/Hansolox80/gunwale/releases/tag/v0.2.0");
+                assert_eq!(info.release_url, "https://github.com/x-helpers/gunu/releases/tag/v0.2.0");
                 assert_eq!(info.tag, "v0.2.0");
                 assert_eq!(info.notes.summary, "One bold sentence.");
                 assert_eq!(info.notes.highlights[0].title, "Fast");
@@ -1003,28 +1003,28 @@ mod tests {
         let list_json = serde_json::json!([
             {
                 "tag_name": "v2.0.0",
-                "html_url": "https://github.com/Hansolox80/gunwale/releases/tag/v2.0.0",
+                "html_url": "https://github.com/x-helpers/gunu/releases/tag/v2.0.0",
                 "body": "Draft should be ignored",
                 "draft": true,
                 "prerelease": false
             },
             {
                 "tag_name": "v1.0.0-beta.2",
-                "html_url": "https://github.com/Hansolox80/gunwale/releases/tag/v1.0.0-beta.2",
+                "html_url": "https://github.com/x-helpers/gunu/releases/tag/v1.0.0-beta.2",
                 "body": "Beta 2",
                 "draft": false,
                 "prerelease": true
             },
             {
                 "tag_name": "v1.0.0-beta",
-                "html_url": "https://github.com/Hansolox80/gunwale/releases/tag/v1.0.0-beta",
+                "html_url": "https://github.com/x-helpers/gunu/releases/tag/v1.0.0-beta",
                 "body": "Beta 1",
                 "draft": false,
                 "prerelease": true
             },
             {
                 "tag_name": "v0.9.0",
-                "html_url": "https://github.com/Hansolox80/gunwale/releases/tag/v0.9.0",
+                "html_url": "https://github.com/x-helpers/gunu/releases/tag/v0.9.0",
                 "body": "Stable 0.9",
                 "draft": false,
                 "prerelease": false
@@ -1067,7 +1067,7 @@ mod tests {
         let only_pre = serde_json::json!([
             {
                 "tag_name": "v1.0.0-beta",
-                "html_url": "https://github.com/Hansolox80/gunwale/releases/tag/v1.0.0-beta",
+                "html_url": "https://github.com/x-helpers/gunu/releases/tag/v1.0.0-beta",
                 "draft": false,
                 "prerelease": true
             }
@@ -1107,11 +1107,11 @@ mod tests {
     fn mock_http_server_etag_200_and_304() {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let addr = listener.local_addr().unwrap();
-        let endpoint = format!("http://{addr}/repos/Hansolox80/gunwale/releases/latest");
+        let endpoint = format!("http://{addr}/repos/x-helpers/gunu/releases/latest");
 
         let server = std::thread::spawn(move || {
             let expected_etag = "\"mb-release-v020\"";
-            let payload = r#"{"tag_name":"v0.2.0","html_url":"https://github.com/Hansolox80/gunwale/releases/tag/v0.2.0","body":"Fast & light","published_at":"2026-04-01T00:00:00Z"}"#;
+            let payload = r#"{"tag_name":"v0.2.0","html_url":"https://github.com/x-helpers/gunu/releases/tag/v0.2.0","body":"Fast & light","published_at":"2026-04-01T00:00:00Z"}"#;
             let mut saw_if_none_match = false;
             let mut saw_api_version = false;
             let mut saw_user_agent_repo = false;
@@ -1189,14 +1189,14 @@ mod tests {
     fn mock_http_404_on_latest_falls_back_to_releases_list() {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let addr = listener.local_addr().unwrap();
-        let latest_url = format!("http://{addr}/repos/Hansolox80/gunwale/releases/latest");
-        let list_url = format!("http://{addr}/repos/Hansolox80/gunwale/releases?per_page=10");
+        let latest_url = format!("http://{addr}/repos/x-helpers/gunu/releases/latest");
+        let list_url = format!("http://{addr}/repos/x-helpers/gunu/releases?per_page=10");
 
         let server = std::thread::spawn(move || {
             let list_payload = serde_json::json!([
                 {
                     "tag_name": "v1.0.0-beta.2",
-                    "html_url": "https://github.com/Hansolox80/gunwale/releases/tag/v1.0.0-beta.2",
+                    "html_url": "https://github.com/x-helpers/gunu/releases/tag/v1.0.0-beta.2",
                     "body": "Pre-release only",
                     "draft": false,
                     "prerelease": true

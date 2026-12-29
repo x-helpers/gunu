@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build a reproducible Debian (.deb) package for Gunwale.
+# Build a reproducible Debian (.deb) package for gunu.
 #
 # Usage:
 #   packaging/linux/build_deb.sh [--binary PATH] [--version VER] [--arch ARCH] [--out-dir DIR]
@@ -9,7 +9,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd -- "${SCRIPT_DIR}/../.." && pwd)"
 
-BINARY="${REPO_ROOT}/target/release/gunwale"
+BINARY="${REPO_ROOT}/target/release/gunu"
 VERSION=""
 ARCH=""
 OUT_DIR="${REPO_ROOT}/dist"
@@ -66,13 +66,13 @@ mkdir -p "${OUT_DIR}"
 WORK_DIR="$(mktemp -d)"
 trap 'rm -rf "${WORK_DIR}"' EXIT
 
-PKG_DIR="${WORK_DIR}/gunwale_${VERSION}_${ARCH}"
+PKG_DIR="${WORK_DIR}/gunu_${VERSION}_${ARCH}"
 
 install_hicolor_icons() {
   local icon_root="$1"
-  local src_256="${REPO_ROOT}/assets/icons/gunwale-256.png"
-  local src_128="${REPO_ROOT}/assets/icons/gunwale-128.png"
-  local src_48="${REPO_ROOT}/assets/icons/gunwale-48.png"
+  local src_256="${REPO_ROOT}/assets/icons/gunu-256.png"
+  local src_128="${REPO_ROOT}/assets/icons/gunu-128.png"
+  local src_48="${REPO_ROOT}/assets/icons/gunu-48.png"
   local src_32="${REPO_ROOT}/assets/icons/logo-32.png"
 
   install -d -m 0755 \
@@ -81,14 +81,14 @@ install_hicolor_icons() {
     "${icon_root}/128x128/apps" \
     "${icon_root}/256x256/apps"
 
-  install -m 0644 "${src_32}" "${icon_root}/32x32/apps/gunwale.png"
-  install -m 0644 "${src_48}" "${icon_root}/48x48/apps/gunwale.png"
-  install -m 0644 "${src_128}" "${icon_root}/128x128/apps/gunwale.png"
-  install -m 0644 "${src_256}" "${icon_root}/256x256/apps/gunwale.png"
+  install -m 0644 "${src_32}" "${icon_root}/32x32/apps/gunu.png"
+  install -m 0644 "${src_48}" "${icon_root}/48x48/apps/gunu.png"
+  install -m 0644 "${src_128}" "${icon_root}/128x128/apps/gunu.png"
+  install -m 0644 "${src_256}" "${icon_root}/256x256/apps/gunu.png"
 
   local dest_dir dest
   dest_dir="${icon_root}/16x16/apps"
-  dest="${dest_dir}/gunwale.png"
+  dest="${dest_dir}/gunu.png"
   if command -v python3 >/dev/null 2>&1 && python3 -c "import PIL" >/dev/null 2>&1; then
     install -d -m 0755 "${dest_dir}"
     if python3 - "${src_256}" "${dest}" 16 <<'PYEOF'
@@ -128,29 +128,29 @@ install -d -m 0755 \
   "${PKG_DIR}/DEBIAN" \
   "${PKG_DIR}/usr/bin" \
   "${PKG_DIR}/usr/share/applications" \
-  "${PKG_DIR}/usr/share/doc/gunwale"
+  "${PKG_DIR}/usr/share/doc/gunu"
 
-install -m 0755 "${BINARY}" "${PKG_DIR}/usr/bin/gunwale"
-install -m 0644 "${SCRIPT_DIR}/gunwale.desktop" "${PKG_DIR}/usr/share/applications/gunwale.desktop"
+install -m 0755 "${BINARY}" "${PKG_DIR}/usr/bin/gunu"
+install -m 0644 "${SCRIPT_DIR}/gunu.desktop" "${PKG_DIR}/usr/share/applications/gunu.desktop"
 install_hicolor_icons "${PKG_DIR}/usr/share/icons/hicolor"
-install -m 0644 "${REPO_ROOT}/LICENSE" "${PKG_DIR}/usr/share/doc/gunwale/copyright"
-install -m 0644 "${REPO_ROOT}/THIRD-PARTY-NOTICES.md" "${PKG_DIR}/usr/share/doc/gunwale/THIRD-PARTY-NOTICES.md"
+install -m 0644 "${REPO_ROOT}/LICENSE" "${PKG_DIR}/usr/share/doc/gunu/copyright"
+install -m 0644 "${REPO_ROOT}/THIRD-PARTY-NOTICES.md" "${PKG_DIR}/usr/share/doc/gunu/THIRD-PARTY-NOTICES.md"
 
 INSTALLED_SIZE="$(du -sk "${PKG_DIR}/usr" | awk '{print $1}')"
 
 cat > "${PKG_DIR}/DEBIAN/control" <<EOF
-Package: gunwale
+Package: gunu
 Version: ${VERSION}
 Section: web
 Priority: optional
 Architecture: ${ARCH}
-Maintainer: Gunwale Contributors <https://github.com/Hansolox80/gunwale>
-Homepage: https://github.com/Hansolox80/gunwale
+Maintainer: gunu Contributors <https://github.com/x-helpers/gunu>
+Homepage: https://github.com/x-helpers/gunu
 Depends: libwebkit2gtk-4.1-0, libgtk-3-0, libsoup-3.0-0, libssl3t64 | libssl3, gstreamer1.0-libav
 Provides: www-browser, x-www-browser
 Installed-Size: ${INSTALLED_SIZE}
 Description: Lightweight, minimalist desktop web browser
- Gunwale is a fast, low-memory desktop web browser written in Rust
+ gunu is a fast, low-memory desktop web browser written in Rust
  using the operating system's native WebKitGTK engine.
 EOF
 chmod 0644 "${PKG_DIR}/DEBIAN/control"
@@ -184,7 +184,7 @@ if [[ -n "${SOURCE_DATE_EPOCH:-}" ]]; then
   find "${PKG_DIR}" -exec touch -h -d "@${SOURCE_DATE_EPOCH}" {} +
 fi
 
-OUT_FILE="${OUT_DIR}/gunwale_${VERSION}_${ARCH}.deb"
+OUT_FILE="${OUT_DIR}/gunu_${VERSION}_${ARCH}.deb"
 if dpkg-deb --help 2>&1 | grep -q -- '--root-owner-group'; then
   dpkg-deb --root-owner-group --build "${PKG_DIR}" "${OUT_FILE}"
 else

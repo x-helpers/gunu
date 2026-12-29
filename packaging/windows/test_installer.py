@@ -1,6 +1,6 @@
 """Installs and removes a test copy with the real installer, next to any copy that is already there.
 
-    python packaging/windows/test_installer.py <makensis.exe> <gunwale.exe>
+    python packaging/windows/test_installer.py <makensis.exe> <gunu.exe>
 
 It has a name, registry keys and data folders of its own. Without administrator rights it checks that none
 are needed, and that an installation for everyone is refused in silence. With them (on GitHub) it also
@@ -19,9 +19,9 @@ import winreg
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parent / "installer.nsi"
-NAME = "Gunwale Installer Test"
-PROGID = "GunwaleInstallerTestHTML"
-DATA = "Gunwale Installer Test Data"
+NAME = "gunu Installer Test"
+PROGID = "gunuInstallerTestHTML"
+DATA = "gunu Installer Test Data"
 UNINSTALL = r"Software\Microsoft\Windows\CurrentVersion\Uninstall"
 RUN = r"Software\Microsoft\Windows\CurrentVersion\Run"
 USER, MACHINE = winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE
@@ -55,7 +55,7 @@ def places(folder, everyone):
     root = MACHINE if everyone else USER
     desktop, menu = (0x19, 0x17) if everyone else (0x10, 0x02)
     return {
-        "program": (folder / "gunwale.exe").exists(),
+        "program": (folder / "gunu.exe").exists(),
         "folder": folder.exists(),
         "desktop": (shell_folder(desktop) / f"{NAME}.lnk").exists(),
         "start menu": (shell_folder(menu) / NAME).exists(),
@@ -111,8 +111,8 @@ def try_mode(setup, work, everyone):
               "nothing was written for the whole computer")
 
     (folder / "note of the person.txt").write_text("x")
-    set_autostart(folder / "gunwale.exe")
-    with open(folder / "gunwale.exe", "rb"):
+    set_autostart(folder / "gunu.exe")
+    with open(folder / "gunu.exe", "rb"):
         code = run(f'"{folder}\\uninstall.exe" /S /{mode} _?={folder}')
         check(code == IN_USE and all(there().values()), f"in use: nothing is removed (exit code {code})")
         # As the browser does it: it starts the uninstaller from its folder and then closes.
@@ -128,20 +128,20 @@ def try_mode(setup, work, everyone):
     check(run(f'"{setup}" /S /{mode} /D={folder}') == 0, "installs again")
     (shell_folder(0x19 if everyone else 0x10) / f"{NAME}.lnk").unlink()
     # As in a real update: the program that waits for the end of the browser runs from the old file.
-    old = folder / "gunwale.exe.old"
-    waiting = subprocess.Popen([folder / "gunwale.exe", "--apply-update", "nothing", folder / "gunwale.exe"], stdin=subprocess.PIPE, cwd=work)
+    old = folder / "gunu.exe.old"
+    waiting = subprocess.Popen([folder / "gunu.exe", "--apply-update", "nothing", folder / "gunu.exe"], stdin=subprocess.PIPE, cwd=work)
     check(run(f'"{setup}" /S /UPDATE /{mode}') == 0, "updates itself")
     check([name for name, is_there in there().items() if not is_there] == ["desktop"],
           "in the same folder, without the shortcut that the person had removed")
     check(old.exists(), "the program from before is there to go back to")
-    check(run(f'"{setup}" /S /ROLLBACK=0.0.0 /{mode}') == 0 and not old.exists() and (folder / "gunwale.exe").exists()
+    check(run(f'"{setup}" /S /ROLLBACK=0.0.0 /{mode}') == 0 and not old.exists() and (folder / "gunu.exe").exists()
           and entry().get("DisplayVersion") == "0.0.0", "and it goes back")
     try:
         waiting.communicate(b"", timeout=30)
     except subprocess.TimeoutExpired:
         waiting.kill()
     check(waiting.returncode == 0, "the program that waited ends without opening anything")
-    set_autostart(r"C:\Another folder\gunwale.exe")
+    set_autostart(r"C:\Another folder\gunu.exe")
     # Any program of the person can put a junction in the data; an uninstaller with more rights must not follow it.
     elsewhere = work / "elsewhere"
     elsewhere.mkdir(exist_ok=True)
@@ -166,8 +166,8 @@ def try_mode(setup, work, everyone):
 def main():
     makensis, program = (Path(p).resolve() for p in sys.argv[1:3])
     admin = bool(ctypes.windll.shell32.IsUserAnAdmin())
-    work = Path(tempfile.mkdtemp(prefix="gunwale-installer-"))
-    setup = work / "gunwale-installer-test.exe"
+    work = Path(tempfile.mkdtemp(prefix="gunu-installer-"))
+    setup = work / "gunu-installer-test.exe"
     subprocess.run([makensis, "/V2", "/DVERSION=0.0.1", "/DVI_VERSION=0.0.1.0", f"/DAPP_NAME={NAME}", f"/DPROGID={PROGID}",
                     f"/DDATA_FOLDER={DATA}", f"/DBINARY={program}", f"/DOUTFILE={setup}", SCRIPT], check=True)
     try:

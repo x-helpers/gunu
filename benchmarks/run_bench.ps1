@@ -1,10 +1,10 @@
 # Windows benchmark: cold start (window mapped, top bar painted, new tab painted),
 # memory of the browser process tree (idle New Tab), and optional page-load timing.
 #
-#   powershell -ExecutionPolicy Bypass -File benchmarks\run_bench.ps1 -Binary target\release\gunwale.exe -Label phase2 -HardwareAcceleration on
+#   powershell -ExecutionPolicy Bypass -File benchmarks\run_bench.ps1 -Binary target\release\gunu.exe -Label phase2 -HardwareAcceleration on
 #
 # What it measures (matching bench.py definitions):
-#   * Finds the real Gunwale top-level window (title contains "Gunwale", >= 400x300)
+#   * Finds the real gunu top-level window (title contains "gunu", >= 400x300)
 #     rather than Process.MainWindowHandle (which on Windows 11 can return the 50x50
 #     UAC_InputIndicatorOverlayWnd helper window).
 #   * Captures window pixels with PrintWindow(PW_RENDERFULLCONTENT) so measurements
@@ -56,7 +56,7 @@ public static class WinBench {
                 RECT r;
                 if (GetWindowRect(h, out r)) {
                     int w = r.R - r.L, ht = r.B - r.T;
-                    if (w >= 400 && ht >= 300 && t.ToString().IndexOf("Gunwale", StringComparison.OrdinalIgnoreCase) >= 0) {
+                    if (w >= 400 && ht >= 300 && t.ToString().IndexOf("gunu", StringComparison.OrdinalIgnoreCase) >= 0) {
                         if (w * ht > bestArea) { bestArea = w * ht; found = h; }
                     }
                 }
@@ -112,17 +112,17 @@ function Get-Memory([int]$RootPid) {
 
 function Start-Browser([string]$SessionJson) {
     $home_ = Join-Path $env:TEMP ("mb-bench-" + [guid]::NewGuid().ToString("N"))
-    New-Item -ItemType Directory -Path "$home_\config\gunwale\config" -Force | Out-Null
+    New-Item -ItemType Directory -Path "$home_\config\gunu\config" -Force | Out-Null
     New-Item -ItemType Directory -Path "$home_\local" -Force | Out-Null
     $cfg = @{
         performance = @{ hardwareAcceleration = ($HardwareAcceleration -eq "on") }
         privacy     = @{ adBlocker = ($AdBlocker -eq "on") }
     }
-    ($cfg | ConvertTo-Json -Depth 5) | Set-Content "$home_\config\gunwale\config\config.json"
-    if ($SessionJson) { $SessionJson | Set-Content "$home_\config\gunwale\config\session.json" }
+    ($cfg | ConvertTo-Json -Depth 5) | Set-Content "$home_\config\gunu\config\config.json"
+    if ($SessionJson) { $SessionJson | Set-Content "$home_\config\gunu\config\session.json" }
     # Windows asks the system for the folders, not these variables: only the first one keeps the
     # profile of the person who runs this out of it.
-    $env:MB_PROFILE_DIR = "$home_\config\gunwale"
+    $env:MB_PROFILE_DIR = "$home_\config\gunu"
     $env:APPDATA = "$home_\config"
     $env:LOCALAPPDATA = "$home_\local"
     $t0 = [Diagnostics.Stopwatch]::StartNew()
@@ -319,7 +319,7 @@ for page in ("simple.html", "heavy.html"):
     for i in range(runs):
         srv.clear()
         home = tempfile.mkdtemp(prefix="mb-pl-")
-        cfg_dir = Path(home) / "config" / "gunwale" / "config"
+        cfg_dir = Path(home) / "config" / "gunu" / "config"
         cfg_dir.mkdir(parents=True, exist_ok=True)
         (Path(home) / "local").mkdir(parents=True, exist_ok=True)
         (cfg_dir / "config.json").write_text(json.dumps({

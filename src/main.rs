@@ -9,28 +9,28 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Instant;
 
-use gunwale::app::{Browser, UserEvent, window_of};
-use gunwale::config::{self, Config, Paths, Session};
-use gunwale::favicons::{self, Fetcher, SharedFavicons};
-use gunwale::launch::{self, Launch, LaunchRequest};
-use gunwale::navigation;
-use gunwale::owner_only;
-use gunwale::private_mode::{self, Ending};
-use gunwale::storage::{self, StorageHandle, StorageThread};
-use gunwale::timemachine::library::Handle as TimeMachine;
-use gunwale::update_install::{self, Helper};
-use gunwale::platform::{self, MenuChoice};
-use gunwale::{autofill, branding, i18n, keys};
+use gunu::app::{Browser, UserEvent, window_of};
+use gunu::config::{self, Config, Paths, Session};
+use gunu::favicons::{self, Fetcher, SharedFavicons};
+use gunu::launch::{self, Launch, LaunchRequest};
+use gunu::navigation;
+use gunu::owner_only;
+use gunu::private_mode::{self, Ending};
+use gunu::storage::{self, StorageHandle, StorageThread};
+use gunu::timemachine::library::Handle as TimeMachine;
+use gunu::update_install::{self, Helper};
+use gunu::platform::{self, MenuChoice};
+use gunu::{autofill, branding, i18n, keys};
 use tao::event::{ElementState, Event, MouseButton, WindowEvent};
-use gunwale::webapps::{WebApp, WebApps};
-use gunwale::webview::ViewError;
+use gunu::webapps::{WebApp, WebApps};
+use gunu::webview::ViewError;
 use tao::event_loop::{ControlFlow, EventLoopBuilder, EventLoopProxy, EventLoopWindowTarget};
 use tao::window::WindowId;
 
 fn init_logging() {
     use tracing_subscriber::filter::{LevelFilter, Targets};
     use tracing_subscriber::prelude::*;
-    // `RUST_LOG=debug`, or per module: `RUST_LOG=info,gunwale::storage=debug`.
+    // `RUST_LOG=debug`, or per module: `RUST_LOG=info,gunu::storage=debug`.
     let filter = std::env::var("RUST_LOG")
         .ok()
         .and_then(|spec| spec.parse::<Targets>().ok())

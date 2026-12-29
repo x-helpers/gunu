@@ -117,7 +117,7 @@ fn the_engine_of_windows_never_keeps_what_is_typed_here() {
 
 #[test]
 fn the_login_detector_never_copies_huge_values() {
-    let script = gunwale::autofill::build_login_detector_script("secret");
+    let script = gunu::autofill::build_login_detector_script("secret");
     for costly in ["Listener(\"input\"", "Listener(\"paste\"", "Listener(\"change\"", "MutationObserver"] {
         assert!(!script.contains(costly), "the detector must not run while a page's field changes: {costly}");
     }
@@ -163,7 +163,7 @@ fn the_text_cursor_rests_when_nobody_types() {
 
 #[test]
 fn calls_work_and_sites_do_not_learn_the_local_address() {
-    use gunwale::privacy::{PrivacySettings, SiteException, build_protection_script};
+    use gunu::privacy::{PrivacySettings, SiteException, build_protection_script};
     let script = |settings: PrivacySettings| build_protection_script(&settings, Some("a.example"), 1);
     let scenario = |script: &str, relay: &str| {
         format!(
@@ -213,7 +213,7 @@ fn calls_work_and_sites_do_not_learn_the_local_address() {
 /// another site learns nothing.
 #[test]
 fn the_sign_in_page_of_google_sees_the_device_as_it_is() {
-    use gunwale::privacy::{PrivacySettings, SIGN_IN_OF_GOOGLE, build_protection_script};
+    use gunu::privacy::{PrivacySettings, SIGN_IN_OF_GOOGLE, build_protection_script};
     let script = build_protection_script(&PrivacySettings::strict(), Some("www.youtube.com"), 1);
     let page = |site: &str| format!(r#"{{ location: {{ origin: "https://{site}" }} }}"#);
     let of_another_site = r#"{ get location() { return { get origin() { throw new Error("another site"); } }; } }"#;
@@ -816,8 +816,8 @@ fn an_answer_that_is_late_never_takes_back_a_newer_change() {
 }
 
 /// The preferences of the New Tab page, all of them, as Rust sends them.
-fn new_tab_prefs(change: impl FnOnce(&mut gunwale::config::NewTabPrefs)) -> String {
-    let mut prefs = gunwale::config::NewTabPrefs::default();
+fn new_tab_prefs(change: impl FnOnce(&mut gunu::config::NewTabPrefs)) -> String {
+    let mut prefs = gunu::config::NewTabPrefs::default();
     change(&mut prefs);
     serde_json::to_string(&prefs).expect("it is plain data")
 }

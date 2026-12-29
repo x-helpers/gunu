@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# GUI smoke test: opens the packaged Gunwale.app the way a person would,
+# GUI smoke test: opens the packaged gunu.app the way a person would,
 # proves a window exists, takes a screenshot and quits clean.
-# Usage: smoke_test.sh <Gunwale.app> <output-dir>
+# Usage: smoke_test.sh <gunu.app> <output-dir>
 set -u
 
 APP="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 OUT="$2"
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
-BIN="$APP/Contents/MacOS/gunwale"
+BIN="$APP/Contents/MacOS/gunu"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
@@ -56,9 +56,9 @@ swiftc -O -o "$WORK/quit" "$WORK/quit.swift" 2>>"$OUT/smoke.log" \
 
 # A local page with colour, so a blank render cannot pass as a new tab.
 cat > "$WORK/smoke.html" <<'HTML'
-<!doctype html><title>Gunwale smoke</title>
+<!doctype html><title>gunu smoke</title>
 <body style="margin:0;font:48px sans-serif">
-<div style="background:#c0392b;color:#fff;padding:40px">Gunwale smoke test</div>
+<div style="background:#c0392b;color:#fff;padding:40px">gunu smoke test</div>
 <div style="background:#2471a3;height:300px"></div>
 <div style="background:#229954;height:300px"></div>
 HTML
@@ -149,10 +149,10 @@ PY
 fi
 
 # Crash reports from this run are a failure even if a retry passed.
-CRASHES="$(find "$HOME/Library/Logs/DiagnosticReports" -iname 'gunwale*' -newer "$WORK/smoke.html" 2>/dev/null)"
+CRASHES="$(find "$HOME/Library/Logs/DiagnosticReports" -iname 'gunu*' -newer "$WORK/smoke.html" 2>/dev/null)"
 if [ -n "$CRASHES" ]; then
   echo "$CRASHES" | while read -r f; do cp "$f" "$OUT/" 2>/dev/null; done
   fail "crash report written during the smoke test (see artifact)"
 fi
 
-note "PASS: Gunwale.app opened, showed a window, rendered and quit clean"
+note "PASS: gunu.app opened, showed a window, rendered and quit clean"

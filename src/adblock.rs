@@ -107,7 +107,7 @@ pub const MAX_COSMETIC_SELECTORS: usize = 3_000;
 /// Maximum size retained from user-supplied custom rules (256 KiB).
 pub const MAX_CUSTOM_RULES_BYTES: usize = 256 * 1024;
 
-/// Duration of a one-time temporary host bypass triggered from `gunwale://error`.
+/// Duration of a one-time temporary host bypass triggered from `gunu://error`.
 pub const TEMP_ALLOW_DURATION: Duration = Duration::from_secs(30);
 
 /// Magic/version header for serialized [`RuleEngine`] snapshots.
@@ -1637,7 +1637,7 @@ fn extract_clean_redirect_recursive(parsed: &Url, depth: u8) -> Option<CleanRedi
 
 /// Inspects an ad/tracker click-redirect URL and extracts the clean final
 /// `http(s)` destination if present (unwrapping up to 2 nested redirect hops).
-/// Rejects non-HTTP(S) schemes (`javascript:`, `data:`, `file:`, `gunwale:`)
+/// Rejects non-HTTP(S) schemes (`javascript:`, `data:`, `file:`, `gunu:`)
 /// and destinations that are themselves ad redirect domains.
 pub fn extract_clean_redirect_target(raw_url: &str) -> Option<CleanRedirectTarget> {
     let parsed = Url::parse(raw_url.trim()).ok()?;
@@ -1958,7 +1958,7 @@ impl AdBlocker {
     }
 
     /// Temporarily allows `host` (and its subdomains) for [`TEMP_ALLOW_DURATION`]
-    /// (30s) so `gunwale://error`'s "Allow and open original link this time"
+    /// (30s) so `gunu://error`'s "Allow and open original link this time"
     /// bypasses blocking during redirects and subresource loads.
     pub fn allow_once_host(&self, host: &str) {
         self.allow_once_host_for(host, TEMP_ALLOW_DURATION);
@@ -3238,7 +3238,7 @@ mod tests {
             "https://ad.doubleclick.net/click?adurl=javascript%3Aalert(1)",
             "https://ad.doubleclick.net/click?adurl=data%3Atext%2Fhtml%2C%3Cscript%3E",
             "https://ad.doubleclick.net/click?adurl=file%3A%2F%2F%2Fetc%2Fpasswd",
-            "https://ad.doubleclick.net/click?adurl=gunwale%3A%2F%2Fsettings",
+            "https://ad.doubleclick.net/click?adurl=gunu%3A%2F%2Fsettings",
             "https://googleadservices.com/pagead/aclk?adurl=https%3A%2F%2Fad.doubleclick.net%2Fdeadend",
             "https://ad.doubleclick.net/click?foo=bar",
             "javascript:alert(1)",

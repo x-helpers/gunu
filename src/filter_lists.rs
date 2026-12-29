@@ -32,9 +32,9 @@ pub(crate) const MAX_FILE_BYTES: u64 = 24 * 1024 * 1024;
 const MIN_RULES: usize = 100;
 
 /// Around each list in the file of a tier. The names are of the first versions, which wrote them too.
-pub(crate) const START: &str = "! === GUNWALE_SOURCE_START: ";
-pub(crate) const END: &str = "! === GUNWALE_SOURCE_END: ";
-const TAG: &str = "! === GUNWALE_SOURCE_TAG: ";
+pub(crate) const START: &str = "! === GUNU_SOURCE_START: ";
+pub(crate) const END: &str = "! === GUNU_SOURCE_END: ";
+const TAG: &str = "! === GUNU_SOURCE_TAG: ";
 pub(crate) const CLOSE: &str = " ===";
 
 /// A public list.

@@ -3191,6 +3191,8 @@
     $("about-version").title = MB.meta.version || "";
     $("about-repo").textContent = (MB.meta.repository || "").replace(/^https?:\/\//, "");
     $("about-repo").href = MB.meta.repository || "#";
+    $("about-base").textContent = MB.meta.baseName || "";
+    $("about-base").href = MB.meta.baseUrl || "#";
 
     onClick("reset", function () {
       confirmAction({

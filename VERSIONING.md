@@ -1,6 +1,6 @@
-# Gunwale Versioning Guide
+# gunu Versioning Guide
 
-Gunwale uses a **commercial-style display version paired with a nautical codename**, backed strictly by **SemVer 2.0.0** underneath so `Cargo.toml`, Git tags, CI/CD release workflows, and the built-in update checker (`src/updater.rs`) remain 100% standard and deterministic.
+gunu uses a **commercial-style display version paired with a nautical codename**, backed strictly by **SemVer 2.0.0** underneath so `Cargo.toml`, Git tags, CI/CD release workflows, and the built-in update checker (`src/updater.rs`) remain 100% standard and deterministic.
 
 ---
 
@@ -8,24 +8,24 @@ Gunwale uses a **commercial-style display version paired with a nautical codenam
 
 | Channel | Purpose | GitHub Release Flag | Display Example |
 |---------|---------|---------------------|-----------------|
-| **Harbor** *(Stable)* | Tested, day-to-day releases. | *Latest* (not pre-release) | `Gunwale 1.0 — Keel` |
-| **Open Sea** *(Beta / RC)* | New features and testing before a Harbor release. | *Pre-release* | `Gunwale 1.0-b8 — Keel` |
+| **Harbor** *(Stable)* | Tested, day-to-day releases. | *Latest* (not pre-release) | `gunu 1.0 — Keel` |
+| **Open Sea** *(Beta / RC)* | New features and testing before a Harbor release. | *Pre-release* | `gunu 1.0-b9 — Keel` |
 | **Storm** *(Experimental / Nightly — planned)* | Fast continuous-integration builds for testing bleeding-edge work. | *Pre-release* (future) | — |
 
 ---
 
 ## Display Name vs. Technical SemVer Mapping
 
-`Cargo.toml` and Git tags always use strict SemVer. The friendly label (`1.0-b8 — Keel`) and channel name (**Harbor** / **Open Sea**) are presentation labels used in the UI and GitHub Release titles.
+`Cargo.toml` and Git tags always use strict SemVer. The friendly label (`1.0-b9 — Keel`) and channel name (**Harbor** / **Open Sea**) are presentation labels used in the UI and GitHub Release titles.
 
 | Channel | Display Name (UI / Release Title) | `Cargo.toml` | Git Tag | GitHub Pre-release |
 |---------|-----------------------------------|--------------|---------|--------------------|
-| **Open Sea** *(Beta)* | `Gunwale 1.0-b8 — Keel` | `1.0.0-beta.8` | `v1.0.0-beta.8` | Yes |
-| **Open Sea** *(RC)* | `Gunwale 1.0-rc1 — Keel` | `1.0.0-rc.1` | `v1.0.0-rc.1` | Yes |
-| **Harbor** *(Stable)* | `Gunwale 1.0 — Keel` | `1.0.0` | `v1.0.0` | No (*Latest*) |
-| **Harbor** *(Patch)* | `Gunwale 1.0.1 — Keel` | `1.0.1` | `v1.0.1` | No |
-| **Open Sea** *(Next minor)* | `Gunwale 1.1-b1 — Bowline` | `1.1.0-beta.1` | `v1.1.0-beta.1` | Yes |
-| **Harbor** *(Stable)* | `Gunwale 1.1 — Bowline` | `1.1.0` | `v1.1.0` | No |
+| **Open Sea** *(Beta)* | `gunu 1.0-b9 — Keel` | `1.0.0-beta.9` | `v1.0.0-beta.9` | Yes |
+| **Open Sea** *(RC)* | `gunu 1.0-rc1 — Keel` | `1.0.0-rc.1` | `v1.0.0-rc.1` | Yes |
+| **Harbor** *(Stable)* | `gunu 1.0 — Keel` | `1.0.0` | `v1.0.0` | No (*Latest*) |
+| **Harbor** *(Patch)* | `gunu 1.0.1 — Keel` | `1.0.1` | `v1.0.1` | No |
+| **Open Sea** *(Next minor)* | `gunu 1.1-b1 — Bowline` | `1.1.0-beta.1` | `v1.1.0-beta.1` | Yes |
+| **Harbor** *(Stable)* | `gunu 1.1 — Bowline` | `1.1.0` | `v1.1.0` | No |
 
 ---
 
@@ -59,21 +59,14 @@ Gunwale uses a **commercial-style display version paired with a nautical codenam
 
 ---
 
-## Quick Release Checklist
+## How a version is made
 
-1. **Verify branch & checks:** ensure `main` is clean and green (`cargo clippy --all-targets -- -D warnings`, `cargo test`, `node --check`).
-2. **Confirm identity in `src/branding.rs`:** verify `APP_NAME`, `REPO_OWNER`, `REPO_NAME`, and `APP_VERSION` (read from `Cargo.toml`).
-3. **Bump `Cargo.toml`:**
-   - For an *Open Sea* build: set `version = "X.Y.Z-beta.N"` (or `rc.N`).
-   - To promote *Open Sea → Harbor*: drop the `-beta.N` / `-rc.N` suffix so `version = "X.Y.Z"`.
-4. **Update documentation:** reflect the new version/codename in `README.md` (and `VERSIONING.md` if a new codename is introduced), and write `packaging/release-notes.md`: the first line is the release title, the rest is its text. The update card of older versions reads its first paragraph and the first item of each highlights group, and `cargo test` fails while the file is about another version.
-5. **Commit, tag, and push:**
-   ```sh
-   git tag vX.Y.Z[-prerelease]
-   git push origin main vX.Y.Z[-prerelease]
-   ```
-6. **Verify the GitHub Release:**
-   - Confirm the release title follows `Gunwale X.Y[-bN|-rcN] — <Codename> (<Channel>)`.
-   - Confirm the *Pre-release* flag matches the channel (**Open Sea** = checked, **Harbor** = unchecked / *Latest*).
-   - Confirm all platform binaries/installers and `SHA256SUMS.txt` are attached and checksums verify cleanly.
-   - Confirm the attestations: `gh attestation verify <file> --repo Hansolox80/gunwale`.
+Every push to `main` that changes more than Markdown files becomes a release, without a tag made by hand
+(`.github/workflows/build.yml`):
+
+1. **The number.** `packaging/next_version.sh` takes the version of `Cargo.toml`, or the next number after its newest tag: `v1.0.0-beta.9` is followed by `v1.0.0-beta.10`. The program is built with that number (`packaging/set_version.sh`); `Cargo.toml` stays as it is. To start another line of versions, write its first one in `Cargo.toml`, for example `1.0.0` or `1.1.0-beta.1`.
+2. **The checks.** Clippy and the tests on Windows and Linux. If one fails, nothing is published.
+3. **The text.** `packaging/release_notes.py` writes it from the commits since the last release. So the first line of a commit says what changed for the person who uses the browser, after `feat:`, `fix:` or `perf:` (anything else goes under *Other changes*), and a list with `- ` in the commit has the details.
+4. **The files.** The Windows installer and portable version, the Linux AppImage and unpacked folder, the program alone for copies that update themselves, `SHA256SUMS.txt` and an attestation: `gh attestation verify <file> --repo x-helpers/gunu`.
+
+Files for macOS, Linux on ARM64 and the `.deb` come from `release.yml`, started by hand. They are not published.

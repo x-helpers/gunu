@@ -151,7 +151,7 @@ mod tests {
         ] {
             assert_eq!(refused(url), Some(Refusal::Sensitive), "{url}");
         }
-        for url in ["file:///c:/x.html", "about:blank", "gunwale://settings", "data:text/html,x", "ftp://a.example/", ""] {
+        for url in ["file:///c:/x.html", "about:blank", "gunu://settings", "data:text/html,x", "ftp://a.example/", ""] {
             assert_eq!(refused(url), Some(Refusal::NotWeb), "{url}");
         }
     }

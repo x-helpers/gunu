@@ -1,9 +1,7 @@
-name: Release
+name: Files for more systems
 
+# By hand: the .deb, Linux on ARM64 and macOS too. They stay with the run. Releases come from build.yml.
 on:
-  push:
-    tags:
-      - "v*"
   workflow_dispatch:
     inputs:
       version:
@@ -11,7 +9,6 @@ on:
         required: false
         default: ""
 
-# Only the job that publishes gets more than this.
 permissions:
   contents: read
 
@@ -28,10 +25,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-
-      - name: Compare the tag with Cargo.toml
-        if: github.ref_type == 'tag'
-        run: bash packaging/check_tag.sh "${GITHUB_REF_NAME}"
 
       # What a person typed goes no further unless it is a version: the other jobs only see this.
       - name: Resolve the version
@@ -62,15 +55,15 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Copy-Item -LiteralPath target/x86_64-pc-windows-msvc/release/gunwale.exe `
-            -Destination "dist/gunwale-v$($env:VERSION)-windows-x64.exe" -Force
+          Copy-Item -LiteralPath target/x86_64-pc-windows-msvc/release/gunu.exe `
+            -Destination "dist/gunu-v$($env:VERSION)-windows-x64.exe" -Force
 
       - name: Build portable ZIP
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           pwsh -NoProfile -File packaging/windows/make_portable.ps1 `
-            -Binary target/x86_64-pc-windows-msvc/release/gunwale.exe `
+            -Binary target/x86_64-pc-windows-msvc/release/gunu.exe `
             -OutDir dist `
             -Version "$env:VERSION" `
             -Arch x64
@@ -96,9 +89,9 @@ jobs:
               throw "makensis.exe not found after installing NSIS"
             }
           }
-          $binPath = (Resolve-Path target/x86_64-pc-windows-msvc/release/gunwale.exe).Path
+          $binPath = (Resolve-Path target/x86_64-pc-windows-msvc/release/gunu.exe).Path
           $distPath = (Resolve-Path dist).Path
-          $outFile = Join-Path $distPath "gunwale-v$($env:VERSION)-windows-x64-setup.exe"
+          $outFile = Join-Path $distPath "gunu-v$($env:VERSION)-windows-x64-setup.exe"
           & $makensis `
             "/DVERSION=$($env:VERSION)" `
             "/DBINARY=$binPath" `
@@ -150,22 +143,22 @@ jobs:
       - name: Package tar.gz archive and standalone binary
         run: |
           mkdir -p dist
-          install -m 0755 "target/${RUST_TARGET}/release/gunwale" "dist/gunwale-v${VERSION}-linux-${ARCH}"
-          STAGE="dist-stage/gunwale-v${VERSION}-linux-${ARCH}"
+          install -m 0755 "target/${RUST_TARGET}/release/gunu" "dist/gunu-v${VERSION}-linux-${ARCH}"
+          STAGE="dist-stage/gunu-v${VERSION}-linux-${ARCH}"
           mkdir -p "${STAGE}"
-          install -m 0755 "target/${RUST_TARGET}/release/gunwale" "${STAGE}/gunwale"
+          install -m 0755 "target/${RUST_TARGET}/release/gunu" "${STAGE}/gunu"
           install -m 0644 LICENSE "${STAGE}/LICENSE"
           install -m 0644 THIRD-PARTY-NOTICES.md "${STAGE}/THIRD-PARTY-NOTICES.md"
           install -m 0644 README.md "${STAGE}/README.md"
-          install -m 0644 packaging/linux/gunwale.desktop "${STAGE}/gunwale.desktop"
-          install -m 0644 assets/icons/gunwale-256.png "${STAGE}/gunwale.png"
-          tar -C dist-stage -czf "dist/gunwale-v${VERSION}-linux-${ARCH}.tar.gz" "gunwale-v${VERSION}-linux-${ARCH}"
+          install -m 0644 packaging/linux/gunu.desktop "${STAGE}/gunu.desktop"
+          install -m 0644 assets/icons/gunu-256.png "${STAGE}/gunu.png"
+          tar -C dist-stage -czf "dist/gunu-v${VERSION}-linux-${ARCH}.tar.gz" "gunu-v${VERSION}-linux-${ARCH}"
           rm -rf dist-stage
 
       - name: Package Debian (.deb)
         run: |
           bash packaging/linux/build_deb.sh \
-            --binary "target/${RUST_TARGET}/release/gunwale" \
+            --binary "target/${RUST_TARGET}/release/gunu" \
             --version "${VERSION}" \
             --arch "${DEB_ARCH}" \
             --out-dir dist
@@ -173,7 +166,7 @@ jobs:
       - name: Package AppImage
         run: |
           bash packaging/linux/build_appimage.sh \
-            --binary "target/${RUST_TARGET}/release/gunwale" \
+            --binary "target/${RUST_TARGET}/release/gunu" \
             --version "${VERSION}" \
             --arch "${ARCH}" \
             --out-dir dist
@@ -224,13 +217,13 @@ jobs:
         run: |
           package() {
             bash packaging/macos/build_app.sh \
-              --binary "target/$1/release/gunwale" \
+              --binary "target/$1/release/gunu" \
               --version "${VERSION}" \
               --arch "$2" \
               --out-dir "dist/$2" \
               --dmg
             # Upload archives (.zip / .dmg) rather than the loose .app bundle directory
-            rm -rf "dist/$2/Gunwale.app"
+            rm -rf "dist/$2/gunu.app"
           }
           package aarch64-apple-darwin arm64
           package x86_64-apple-darwin x86_64
@@ -248,123 +241,3 @@ jobs:
           name: artifacts-macos-x86_64
           path: dist/x86_64/*
           if-no-files-found: error
-
-  release:
-    name: Publish GitHub Release
-    # macOS is not waited for: its machines are often late. `release-macos` adds those files afterwards.
-    needs: [build-windows, build-linux, build-linux-arm64]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      id-token: write
-      attestations: write
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-
-      - name: Download all release artifacts
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          path: release-artifacts
-          # Without the pattern, a macOS build that finished first would slip in.
-          pattern: artifacts-{windows,linux}-*
-          merge-multiple: true
-
-      - name: Generate SHA256SUMS.txt
-        run: |
-          cd release-artifacts
-          sha256sum -- * | sort -k2 > /tmp/SHA256SUMS.txt
-          mv /tmp/SHA256SUMS.txt SHA256SUMS.txt
-          cat SHA256SUMS.txt
-
-      # Signed proof that this workflow built each file from this commit.
-      # To check one: gh attestation verify <file> --repo Hansolox80/gunwale
-      - name: Attest build provenance
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
-        with:
-          subject-path: release-artifacts/*
-
-      - name: Hand the checksums to the macOS job
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: checksums
-          path: release-artifacts/SHA256SUMS.txt
-          if-no-files-found: error
-
-      - name: Upload consolidated artifacts (workflow_dispatch)
-        if: "!startsWith(github.ref, 'refs/tags/v')"
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: release-bundle
-          path: release-artifacts/*
-          if-no-files-found: error
-
-      # The first line of the file is the title; `cargo test` checks that the text is about this version.
-      - name: Read release notes
-        id: notes
-        run: |
-          echo "title=$(sed -n '1s/^# //p' packaging/release-notes.md)" >> "${GITHUB_OUTPUT}"
-          sed 1d packaging/release-notes.md > "${RUNNER_TEMP}/release-notes.md"
-
-      - name: Create GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
-        # By its commit: nobody can change what runs with the right to publish.
-        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
-        with:
-          name: ${{ steps.notes.outputs.title }}
-          body_path: ${{ runner.temp }}/release-notes.md
-          prerelease: ${{ contains(github.ref_name, '-') }}
-          files: release-artifacts/*
-
-  # If the macOS build is cancelled for lack of a machine, "Re-run failed jobs" runs only it
-  # and this job: the files already published stay as they are.
-  release-macos:
-    name: Add macOS files to the release
-    needs: [release, build-macos]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      id-token: write
-      attestations: write
-    steps:
-      - name: Download macOS artifacts
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          path: release-artifacts
-          pattern: artifacts-macos-*
-          merge-multiple: true
-
-      - name: Download the published checksums
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: checksums
-          path: published
-
-      - name: Add macOS to SHA256SUMS.txt
-        run: |
-          cd release-artifacts
-          { cat ../published/SHA256SUMS.txt; sha256sum -- *; } | sort -k2 > /tmp/SHA256SUMS.txt
-          mv /tmp/SHA256SUMS.txt SHA256SUMS.txt
-          cat SHA256SUMS.txt
-
-      - name: Attest build provenance
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
-        with:
-          subject-path: release-artifacts/*
-
-      - name: Upload consolidated artifacts (workflow_dispatch)
-        if: "!startsWith(github.ref, 'refs/tags/v')"
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: release-bundle-macos
-          path: release-artifacts/*
-          if-no-files-found: error
-
-      # SHA256SUMS.txt is replaced; the Windows and Linux lines in it do not change.
-      - name: Upload to the GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${GITHUB_REF_NAME}" release-artifacts/* --clobber --repo "${GITHUB_REPOSITORY}"

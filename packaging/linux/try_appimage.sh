@@ -25,8 +25,8 @@ check() {
 grep PRETTY_NAME /etc/os-release
 ldd --version 2>&1 | head -n 1
 useradd -m person 2>/dev/null
-install -m 0755 "${FILE}" "${TRY}/Gunwale.AppImage"
-(cd "${TRY}" && ./Gunwale.AppImage --appimage-extract >/dev/null 2>&1)
+install -m 0755 "${FILE}" "${TRY}/gunu.AppImage"
+(cd "${TRY}" && ./gunu.AppImage --appimage-extract >/dev/null 2>&1)
 chmod -R a+rX "${TRY}"
 RUN="${TRY}/squashfs-root/AppRun"
 
@@ -40,7 +40,7 @@ say "Without the engine"
 CODE=$?
 cat "${OUT}/bare.log"
 check "it ends at once, as a program that can't start (${CODE})" test "${CODE}" = 127
-ldd "${TRY}/squashfs-root/usr/bin/gunwale" 2>&1 | grep 'version'
+ldd "${TRY}/squashfs-root/usr/bin/gunu" 2>&1 | grep 'version'
 if grep -q GLIBC_ "${OUT}/bare.log"; then
   echo "result: this system is too old for the file"
   exit "${FAILED}"
@@ -85,9 +85,9 @@ case "${COMMAND}" in
 esac
 check "the command works" sh -c "{ ${TRIED}; } >>'${OUT}/packages.log' 2>&1 || { tail -n 15 '${OUT}/packages.log'; false; }"
 "${RUN}" --version 2>&1 | tee "${OUT}/version.log"
-check "the program starts" grep -qE '^Gunwale [0-9]+\.[0-9]+\.[0-9]+' "${OUT}/version.log"
+check "the program starts" grep -qE '^gunu [0-9]+\.[0-9]+\.[0-9]+' "${OUT}/version.log"
 echo "The look at the libraries takes:"
-time (LC_ALL=C ldd "${TRY}/squashfs-root/usr/bin/gunwale" >/dev/null)
+time (LC_ALL=C ldd "${TRY}/squashfs-root/usr/bin/gunu" >/dev/null)
 if ! command -v pacman >/dev/null; then exit "${FAILED}"; fi
 
 cat >"${TRY}/server.py" <<'PY'
@@ -114,7 +114,7 @@ open_page() {
   : >"${OUT}/server.log"
   (sleep 25; import -window root "${OUT}/${name}.png") &
   runuser -u person -- env HOME=/home/person XDG_RUNTIME_DIR="${TRY}" DISPLAY="${DISPLAY}" MB_PROFILE_DIR="${profile}" \
-    RUST_LOG=gunwale=info "$@" timeout --kill-after=5 32 "${TRY}/Gunwale.AppImage" "${address}" >"${OUT}/${name}.log" 2>&1
+    RUST_LOG=gunu=info "$@" timeout --kill-after=5 32 "${TRY}/gunu.AppImage" "${address}" >"${OUT}/${name}.log" 2>&1
   wait $! 2>/dev/null
   tail -n 12 "${OUT}/${name}.log" | cut -c1-300
   python3 - "${profile}" <<'PY'

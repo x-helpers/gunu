@@ -1,8 +1,8 @@
-# Contributing to Gunwale
+# Contributing to gunu
 
 Thank you for helping. Small, focused changes are the easiest to review: one bug or one feature
 for each pull request. For a large change, open an
-[issue](https://github.com/Hansolox80/gunwale/issues/new/choose) first, so that nobody writes something that
+[issue](https://github.com/x-helpers/gunu/issues/new/choose) first, so that nobody writes something that
 can't go in.
 
 Security problems never go in an issue or a pull request: see [SECURITY.md](SECURITY.md).
@@ -12,7 +12,7 @@ Security problems never go in an issue or a pull request: see [SECURITY.md](SECU
 1. **Low memory.** This comes before every other feature. Nothing loads ahead of time, nothing runs on a
    timer while the browser is idle, and no tab gets its own copy of something the engine can share. If
    a change touches start-up, tabs, pages or the web views, measure it (see [Memory](#memory)).
-2. **No telemetry.** Gunwale connects only to what the person opened, to the lists and updates they
+2. **No telemetry.** gunu connects only to what the person opened, to the lists and updates they
    allowed, and to nothing else. Numbers stay on the computer.
 3. **A calm interface.** Plain HTML, CSS and JavaScript, built into the program. No Electron, Node.js,
    React, bundler, UI library or web font. Colours, spacing and motion come from
@@ -36,8 +36,8 @@ You need [Rust](https://rustup.rs) 1.89 or newer with `clippy` (`rustup componen
 | macOS 12 or newer | `xcode-select --install` |
 
 ```sh
-git clone https://github.com/Hansolox80/gunwale.git
-cd gunwale
+git clone https://github.com/x-helpers/gunu.git
+cd gunu
 cargo run
 ```
 
@@ -45,11 +45,11 @@ The debug build has DevTools and uses the same profile as an installed copy. **G
 bug can't reach your bookmarks and passwords:
 
 ```sh
-MB_PROFILE_DIR=/tmp/gunwale-dev cargo run                      # Linux, macOS
+MB_PROFILE_DIR=/tmp/gunu-dev cargo run                      # Linux, macOS
 ```
 
 ```powershell
-$env:MB_PROFILE_DIR = "$env:TEMP\gunwale-dev"; cargo run       # Windows
+$env:MB_PROFILE_DIR = "$env:TEMP\gunu-dev"; cargo run       # Windows
 ```
 
 `RUST_LOG=debug` prints more.
