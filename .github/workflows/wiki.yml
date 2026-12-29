@@ -5,8 +5,7 @@ name: Wiki
 on:
   workflow_dispatch:
   push:
-    # The second branch leaves this list once it is part of `main`.
-    branches: [main, claude/project-thread-05cg8w]
+    branches: [main]
     paths: ["wiki/**", ".github/workflows/wiki.yml"]
 
 concurrency:

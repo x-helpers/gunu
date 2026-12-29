@@ -1,7 +1,7 @@
 name: Build and release
 
 # Every change gets a version of its own, with its files and what changed, in the Releases of the
-# repository. The branches in `publish` do that; on the others the files stay with the run.
+# repository. A push to `main` does that; on other branches the files stay with the run.
 on:
   push:
     branches: [main, "feat/**", "claude/**"]
@@ -11,7 +11,7 @@ on:
 # One at a time, or two runs would take the same version. A run that waits gives way to a newer one,
 # which has its changes too.
 concurrency:
-  group: ${{ contains(fromJSON('["refs/heads/main", "refs/heads/claude/project-thread-05cg8w"]'), github.ref) && 'release' || github.ref }}
+  group: ${{ github.ref == 'refs/heads/main' && 'release' || github.ref }}
   cancel-in-progress: false
 
 permissions:
@@ -200,8 +200,7 @@ jobs:
   publish:
     name: Publish the release
     needs: [version, check, windows, linux]
-    # The second branch goes when its work is in main.
-    if: contains(fromJSON('["refs/heads/main", "refs/heads/claude/project-thread-05cg8w"]'), github.ref)
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
