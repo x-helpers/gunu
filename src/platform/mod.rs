@@ -13,6 +13,7 @@
 //! * [`keep_hooks_out`] — no file of another program is loaded into this one (Windows).
 //! * [`keep_event_window`] and [`Handling`] — nobody closes the window that brings the events, and no
 //!   timer enters the handler of the event loop a second time (Windows).
+//! * [`watch_presses`] — tells of each press of a mouse button while a menu is open (Windows).
 //! * [`apply_window_theme`] — dark native window frame.
 //! * [`set_page_theme`] — the colour scheme that pages see (`prefers-color-scheme`).
 //! * [`run_at_start`] — one more script for the next pages of a view that is open.
@@ -324,6 +325,10 @@ pub fn gesture_for(_: &str) -> Gesture {
 /// Only on Windows the event loop has a window that others could close.
 #[cfg(not(target_os = "windows"))]
 pub fn keep_event_window() {}
+
+/// Elsewhere a click in the page takes the keyboard from an open menu, which closes it.
+#[cfg(not(target_os = "windows"))]
+pub fn watch_presses(_on: bool) {}
 
 /// Only on Windows a timer of the event loop could enter its handler twice.
 #[cfg(not(target_os = "windows"))]

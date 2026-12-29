@@ -304,6 +304,25 @@ impl Drop for Handling {
     }
 }
 
+/// While `on`, the event loop is told of each press of a mouse button wherever it lands
+/// (`DeviceEvent::Button`), also in a page: its clicks go to the process of the engine and never reach
+/// our windows. Only for a short time: each move of the mouse wakes the loop too.
+pub fn watch_presses(on: bool) {
+    use windows::Win32::Devices::HumanInterfaceDevice::{HID_USAGE_GENERIC_MOUSE, HID_USAGE_PAGE_GENERIC};
+    use windows::Win32::UI::Input::{RAWINPUTDEVICE, RIDEV_DEVNOTIFY, RIDEV_INPUTSINK, RegisterRawInputDevices};
+    // Off is what the windowing library asks for by itself.
+    let mouse = RAWINPUTDEVICE {
+        usUsagePage: HID_USAGE_PAGE_GENERIC,
+        usUsage: HID_USAGE_GENERIC_MOUSE,
+        dwFlags: if on { RIDEV_DEVNOTIFY | RIDEV_INPUTSINK } else { RIDEV_DEVNOTIFY },
+        hwndTarget: HWND(EVENT_WINDOW.get().0 as _),
+    };
+    // SAFETY: one structure with its size, and a window that lives as long as the event loop.
+    if let Err(e) = unsafe { RegisterRawInputDevices(&[mouse], size_of::<RAWINPUTDEVICE>() as u32) } {
+        tracing::warn!("a click in the page can't close the menu: {e}");
+    }
+}
+
 /// The windowing library gets its events through a window of its own that nobody sees. Two messages
 /// must not reach it. Comes after the event loop is made.
 ///

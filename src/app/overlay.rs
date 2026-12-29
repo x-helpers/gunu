@@ -403,6 +403,19 @@ impl Browser {
         );
     }
 
+    /// A menu is open, and the next press of a mouse button may be the end of it.
+    pub fn waits_for_press(&self) -> bool {
+        self.overlay.panel == Some(PanelKind::ContextMenu)
+    }
+
+    /// A mouse button went down somewhere. The menu closes unless it was on the menu. Losing the
+    /// keyboard isn't enough: that is ignored just after it opened, and doesn't come twice.
+    pub fn on_press_anywhere(&mut self) {
+        if self.waits_for_press() && !self.views.pointer_on_overlay() {
+            self.hide_overlay();
+        }
+    }
+
     pub(super) fn close_overlay_from_ipc(&mut self, focus: bool) {
         if self.overlay.should_ignore_close(focus, Instant::now()) {
             return;
